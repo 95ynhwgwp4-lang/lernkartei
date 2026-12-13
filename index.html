@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Physik">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#22305a">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Physik-Lernkartei</title>
+<style>
+:root{
+  --papier:#fffdf6; --tisch:#ebe4d4; --tinte:#1d2431; --nacht:#22305a; --nacht2:#34477d;
+  --linie:#d3e2f2; --rand:#d6503c; --gold:#e5a400; --gruen:#2c7a4b; --gruen-hell:#e3f1e8;
+  --rot:#b5432c; --rot-hell:#f7e3dd; --grau:#666e7a; --karton:#cdb08a; --karton-dunkel:#a9865c;
+  --kopf:"Charter","Bitstream Charter","Sitka Text",Cambria,Georgia,serif;
+  --text:"Avenir Next","Avenir","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--tisch);color:var(--tinte);font-family:var(--text);font-size:17px;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.svg{display:inline-flex;width:1.25em;height:1.25em;flex:none}
+.svg svg{width:100%;height:100%}
+.ico svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* Kopf */
+header{position:sticky;top:0;z-index:5;background:var(--nacht);color:#fff;padding:calc(.6rem + env(safe-area-inset-top)) 1rem .6rem;display:flex;align-items:center;gap:.7rem}
+header h1{font-family:var(--kopf);font-size:1.2rem;margin:0;font-weight:700;letter-spacing:.01em;flex:1;line-height:1.15}
+header h1 small{display:block;font-family:var(--text);font-weight:500;font-size:.72rem;opacity:.75;letter-spacing:.04em;text-transform:uppercase}
+.sternzahl{display:flex;align-items:center;gap:.35rem;background:#ffffff1a;border:1px solid #ffffff33;border-radius:99px;padding:.25rem .7rem .25rem .5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.sternzahl .svg{color:var(--gold);width:1.2em;height:1.2em}
+.sternzahl .svg svg{fill:var(--gold);stroke:var(--gold)}
+
+main{max-width:760px;margin:0 auto;padding:1rem 1rem calc(6rem + env(safe-area-inset-bottom))}
+h2{font-family:var(--kopf);font-size:1.3rem;margin:1.4rem 0 .6rem}
+h2:first-child{margin-top:.2rem}
+p{line-height:1.5}
+.leise{color:var(--grau);font-size:.92rem}
+
+/* Navigation unten */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--papier);border-top:1px solid #0000001a;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;max-width:190px;background:none;border:0;padding:.55rem .2rem .5rem;display:flex;flex-direction:column;align-items:center;gap:.15rem;font-size:.78rem;color:var(--grau);font-weight:600}
+nav.tabs button .svg{width:1.55rem;height:1.55rem}
+nav.tabs button[aria-current="true"]{color:var(--nacht)}
+nav.tabs button[aria-current="true"] .svg{color:var(--rand)}
+
+/* Flächen */
+.tafel{background:var(--papier);border-radius:8px;padding:1rem 1.1rem;box-shadow:0 1px 0 #0000000d,0 6px 18px -12px #0000004d}
+.tafel + .tafel{margin-top:.9rem}
+.start{display:flex;flex-wrap:wrap;align-items:center;gap:1rem}
+.start .zahlen{flex:1;min-width:12rem}
+.start .gross{font-family:var(--kopf);font-size:2.3rem;font-weight:700;line-height:1}
+.start .gross span{font-size:1rem;font-family:var(--text);font-weight:600;color:var(--grau);margin-left:.35rem}
+.knopf{border:0;border-radius:8px;padding:.8rem 1.3rem;font-weight:700;background:var(--nacht);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;text-decoration:none}
+.knopf:active{transform:translateY(1px)}
+.knopf.gross{font-size:1.1rem;padding:.9rem 1.6rem}
+.knopf.hell{background:#fff;color:var(--nacht);box-shadow:inset 0 0 0 2px var(--nacht)}
+.knopf.gruen{background:var(--gruen)}
+.knopf.rot{background:var(--rot)}
+.knopf.leer{background:none;color:var(--nacht);box-shadow:inset 0 0 0 1.5px #22305a55}
+.knopf[disabled]{opacity:.45;cursor:default}
+.hinweis{background:#fff6d8;border-left:4px solid var(--gold);padding:.7rem .9rem;border-radius:4px;font-size:.95rem;line-height:1.45;margin:.8rem 0}
+.hinweis.rot{background:var(--rot-hell);border-color:var(--rot)}
+
+/* Kapitel-Chips */
+.chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.chip{border:1.5px solid #22305a40;background:#fff;border-radius:99px;padding:.4rem .8rem .4rem .45rem;display:inline-flex;align-items:center;gap:.45rem;font-size:.92rem;font-weight:600}
+.chip b{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:#22305a18;font-family:var(--kopf)}
+.chip[aria-pressed="true"]{background:var(--nacht);color:#fff;border-color:var(--nacht)}
+.chip[aria-pressed="true"] b{background:#ffffff2a}
+
+/* Karteikasten */
+.kasten{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(5,minmax(0,1fr));gap:.4rem;align-items:start;margin-top:.4rem}
+.fach{display:flex;flex-direction:column;align-items:stretch;text-align:center}
+.fach .reiter{font-size:.68rem;font-weight:700;padding:.18rem .1rem;border-radius:5px 5px 0 0;background:var(--karton-dunkel);color:#fff;text-transform:uppercase;letter-spacing:.02em;line-height:1.15;min-height:2.6em;display:flex;align-items:center;justify-content:center;hyphens:manual}
+.fach.null .reiter{background:var(--rot)}
+.fach .box{background:var(--karton);border-radius:0 0 4px 4px;padding:.35rem .3rem .3rem;display:flex;flex-direction:column;justify-content:flex-end;min-height:5.2rem}
+.fach .stapel{margin:0 .15rem;background:repeating-linear-gradient(to top,#fffdf6 0 2px,#bfae92 2px 3px);border-radius:1px;min-height:2px}
+.fach .n{font-family:var(--kopf);font-weight:700;font-size:1.25rem;margin-top:.25rem;font-variant-numeric:tabular-nums}
+.fach .wann{font-size:.66rem;color:var(--grau);margin-top:.15rem;line-height:1.15;min-height:2.3em}
+
+/* Fortschritt */
+.werte{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.6rem}
+.wert{background:var(--papier);border-radius:8px;padding:.75rem .85rem;box-shadow:0 1px 0 #0000000d}
+.wert b{display:block;font-family:var(--kopf);font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.wert span{font-size:.82rem;color:var(--grau);font-weight:600}
+.kapzeile{display:grid;grid-template-columns:2rem 1fr;gap:.2rem .7rem;align-items:center;padding:.55rem 0;border-bottom:1px dashed #0000001f}
+.kapzeile:last-child{border-bottom:0}
+.kapzeile .bu{grid-row:span 2;display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--nacht);color:#fff;font-family:var(--kopf);font-weight:700}
+.kapzeile .titel{font-weight:600;font-size:.95rem;display:flex;justify-content:space-between;gap:.5rem}
+.kapzeile .titel span{color:var(--grau);font-weight:500;font-size:.85rem;white-space:nowrap}
+.balken{height:.8rem;border-radius:99px;background:#e6e0d3;overflow:hidden;display:flex}
+.balken i{display:block;height:100%}
+.balken .s{background:var(--gruen)}
+.balken .a{background:#9cc8ac}
+.legende{display:flex;gap:1rem;font-size:.8rem;color:var(--grau);margin:.3rem 0 .2rem}
+.legende i{display:inline-block;width:.75rem;height:.75rem;border-radius:2px;vertical-align:-1px;margin-right:.3rem}
+
+/* Abzeichen */
+.medaillen{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.7rem}
+.medaille{background:var(--papier);border-radius:8px;padding:.9rem .7rem .8rem;text-align:center;box-shadow:0 1px 0 #0000000d}
+.medaille .rund{width:3.6rem;height:3.6rem;margin:0 auto .5rem;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffe28a,#e5a400 70%);box-shadow:inset 0 -3px 0 #0000001f,0 0 0 3px #fff,0 0 0 4.5px #e5a40066;color:#5a3d00}
+.medaille .rund .svg{width:1.9rem;height:1.9rem}
+.medaille .rund .tier{width:2.6rem;height:2.6rem}
+.medaille.zu .rund{background:#e3ddd0;box-shadow:inset 0 -3px 0 #0000000f,0 0 0 3px #fff;color:#9a9284;filter:grayscale(1)}
+.medaille b{display:block;font-size:.95rem}
+.medaille span{display:block;font-size:.8rem;color:var(--grau);line-height:1.3;margin-top:.2rem}
+.medaille em{display:block;font-style:normal;font-size:.78rem;font-weight:700;color:#8a6200;margin-top:.35rem}
+.medaille.zu em{color:var(--grau);font-weight:600}
+
+/* Lern-Ansicht */
+#runde{position:fixed;inset:0;z-index:20;background:var(--tisch);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.rkopf{position:sticky;top:0;z-index:2;background:var(--tisch);display:flex;align-items:center;gap:.8rem;padding:calc(.6rem + env(safe-area-inset-top)) 1rem .6rem;max-width:760px;margin:0 auto}
+.rkopf .zu{background:#fff;border:0;border-radius:50%;width:2.6rem;height:2.6rem;display:grid;place-items:center;box-shadow:0 1px 0 #0000001a}
+.rkopf .fort{flex:1;height:.55rem;background:#d8d0bf;border-radius:99px;overflow:hidden}
+.rkopf .fort i{display:block;height:100%;background:var(--nacht);transition:width .3s}
+.rkopf .zahl{font-weight:700;font-variant-numeric:tabular-nums;font-size:.9rem;color:var(--grau);min-width:3.2rem;text-align:right}
+.rinhalt{max-width:760px;margin:0 auto;padding:.4rem 1rem calc(2rem + env(safe-area-inset-bottom))}
+
+.karte{background:var(--papier);border-radius:6px;box-shadow:0 1px 0 #00000012,0 14px 30px -18px #00000066;overflow:hidden;transform-origin:50% 50%}
+.karte.dreh{animation:dreh .32s ease-out}
+@keyframes dreh{0%{transform:perspective(900px) rotateY(80deg);opacity:.3}100%{transform:none;opacity:1}}
+.karte.wackeln{animation:wackeln .35s}
+@keyframes wackeln{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.kkopf{display:flex;align-items:center;gap:.55rem;padding:.65rem 1rem .55rem;border-bottom:2px solid var(--rand);font-size:.85rem;font-weight:600;color:var(--grau)}
+.kkopf .kap{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kkopf .tier{width:2.2rem;height:2.2rem}
+.kkopf .niv{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+.kkopf .fachmarke{background:#22305a14;color:var(--nacht);border-radius:4px;padding:.12rem .45rem;font-size:.75rem;white-space:nowrap}
+.linien{background:repeating-linear-gradient(to bottom,transparent 0 calc(2.1rem - 1px),var(--linie) calc(2.1rem - 1px) 2.1rem);background-position:0 .55rem}
+.frage{font-family:var(--kopf);font-size:1.28rem;line-height:2.1rem;padding:.55rem 1.1rem .3rem;margin:0;font-weight:600}
+.antwortfeld{display:block;width:100%;border:0;resize:vertical;min-height:8.4rem;background-color:transparent;padding:.55rem 1.1rem;line-height:2.1rem;font-size:1.15rem;outline:none}
+.antwortfeld::placeholder{color:#8f97a3}
+.kfuss{display:flex;flex-wrap:wrap;gap:.6rem;padding:.8rem 1rem 1rem;border-top:1px solid #0000000f;background:#fffaf0}
+.kfuss .knopf{flex:1 1 10rem}
+.mikro{display:flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--grau);padding:0 1.1rem .4rem}
+.mikro .svg{width:1rem;height:1rem}
+
+.urteil{display:flex;align-items:center;gap:.6rem;padding:.75rem 1.1rem;font-weight:700;font-size:1.05rem}
+.urteil.ok{background:var(--gruen-hell);color:var(--gruen)}
+.urteil.teil{background:#fff3d1;color:#7a5600}
+.urteil.nein{background:var(--rot-hell);color:var(--rot)}
+.urteil .plus{margin-left:auto;display:flex;align-items:center;gap:.25rem;color:#8a6200}
+.urteil .plus .svg svg{fill:var(--gold);stroke:var(--gold)}
+.block{padding:.6rem 1.1rem}
+.block h3{margin:0 0 .2rem;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--grau)}
+.block .text{white-space:pre-line;line-height:1.55;font-size:1.08rem}
+.block.loesung .text{font-family:var(--kopf);font-size:1.15rem}
+mark{background:#c9ecd4;color:inherit;border-radius:3px;padding:0 .1em}
+.auswahl{display:flex;flex-direction:column;gap:.5rem;padding:.8rem 1rem 1rem}
+.auswahl button{text-align:left;background:#fff;border:1.5px solid #22305a33;border-radius:8px;padding:.75rem .9rem;line-height:1.35}
+.auswahl button.richtig{border-color:var(--gruen);background:var(--gruen-hell)}
+.auswahl button.falsch{border-color:var(--rot);background:var(--rot-hell)}
+
+.ende{text-align:center;padding-top:1.2rem}
+.ende .riesig{font-family:var(--kopf);font-size:3rem;font-weight:700;display:flex;justify-content:center;align-items:center;gap:.5rem}
+.ende .riesig .svg{width:2.6rem;height:2.6rem}
+.ende .riesig .svg svg{fill:var(--gold);stroke:var(--gold)}
+
+/* Feier */
+#feier{position:fixed;inset:0;z-index:40;background:#1d243199;display:grid;place-items:center;padding:1rem}
+#feier .tafel{max-width:22rem;text-align:center;animation:auf .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes auf{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+#feier .medaille{box-shadow:none;background:none}
+#feier .medaille .rund{width:5rem;height:5rem}
+#feier .medaille .rund .svg{width:2.6rem;height:2.6rem}
+
+/* Willkommen */
+#eigen{position:fixed;inset:0;z-index:30;background:var(--tisch);overflow:auto;padding:calc(1.5rem + env(safe-area-inset-top)) 1rem 2rem}
+#eigen .tafel{max-width:34rem;margin:0 auto}
+#eigen label{display:block;font-weight:600;margin:.7rem 0 .25rem}
+#eigen textarea,#eigen select{width:100%;border:1.5px solid #22305a40;border-radius:8px;padding:.6rem;font-size:1.05rem;background:#fff}
+.eigenzeile{display:flex;gap:.8rem;align-items:flex-start;justify-content:space-between;padding:.6rem 0;border-bottom:1px dashed #0000001f}
+.eigentext{flex:1;min-width:0}
+.eigentext b{display:block;font-weight:600}
+.eigentext span{display:block;color:var(--grau);font-size:.9rem;margin-top:.15rem;white-space:pre-line}
+.eigenknoepfe{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;justify-content:flex-end;max-width:45%}
+.knopf.klein{min-height:2.2rem;padding:.35rem .7rem;font-size:.85rem}
+.bild{padding:.7rem 1.1rem 0;text-align:center}
+.bild svg{width:100%;max-width:26rem;height:auto;max-height:15rem}
+.bild.klein{padding:.3rem 0 .4rem;text-align:left}
+.bild.klein svg{max-width:18rem;max-height:10rem}
+.ziel{margin-top:.9rem;border-left:5px solid var(--gold)}
+.zielkopf{display:flex;align-items:center;gap:.5rem;font-size:1.05rem}
+.zielkopf .svg{color:var(--rand);width:1.5rem;height:1.5rem}
+#willkommen{position:fixed;inset:0;z-index:30;background:var(--tisch);overflow:auto;padding:calc(1.5rem + env(safe-area-inset-top)) 1rem 2rem}
+#willkommen .tafel{max-width:30rem;margin:0 auto}
+#willkommen input{width:100%;border:1.5px solid #22305a40;border-radius:8px;padding:.75rem;font-size:1.1rem;background:#fff;margin:.3rem 0 1rem}
+.tiere{display:flex;gap:1rem;justify-content:center;margin:.4rem 0 .8rem}
+.tiere div{text-align:center;font-size:.8rem;font-weight:600;color:var(--grau)}
+.tiere .tier{width:3.4rem;height:3.4rem;display:block;margin:0 auto .2rem}
+ol.schritte{padding-left:1.2rem;line-height:1.5}
+ol.schritte li{margin:.25rem 0}
+
+.ergebnis{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;background:#f4efe3;border-radius:6px;padding:.6rem .7rem;line-height:1.45;word-break:break-word;color:#3d4450}
+.fusszeile{text-align:center;color:var(--grau);font-size:.75rem;margin-top:2rem}
+@media (min-width:700px){
+  .frage{font-size:1.4rem}
+  .fach .reiter{font-size:.76rem}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titel">Physik-Lernkartei<small id="unter"></small></h1>
+  <div class="sternzahl" title="Physik-Sterne"><span class="svg" data-ico="stern"></span><span id="sterneKopf">0</span></div>
+</header>
+<main id="main"></main>
+<nav class="tabs" id="tabs">
+  <button data-tab="lernen" aria-current="true"><span class="svg ico" data-ico="karten"></span>Lernen</button>
+  <button data-tab="fortschritt"><span class="svg ico" data-ico="balken"></span>Fortschritt</button>
+  <button data-tab="abzeichen"><span class="svg ico" data-ico="medaille"></span>Abzeichen</button>
+  <button data-tab="abgeben"><span class="svg ico" data-ico="senden"></span>Abgeben</button>
+</nav>
+<div id="runde" hidden></div>
+<div id="feier" hidden></div>
+<div id="willkommen" hidden></div>
+<div id="eigen" hidden></div>
+
+<script src="einstellungen.js"></script>
+<script src="fragen.js"></script>
+<script>
+(function () {
+'use strict';
+
+/* ================================================================ Grundlagen */
+var E = Object.assign({
+  titel: 'Physik-Lernkartei', klasse: '', lehrkraft: 'deine Lehrkraft', formularLink: '',
+  neueProTag: 10, kartenProRunde: 15, hilfeEule: true, niveauSymbole: true,
+  freigeschaltet: '', klassenziel: 0, klassenzielBelohnung: '', vorschlagLink: ''
+}, window.EINSTELLUNGEN || {});
+var FRAGEN = (Array.isArray(window.FRAGEN) ? window.FRAGEN : []).filter(function (f) { return f.aktiv !== false; });
+var FREI = String(E.freigeschaltet || '').toUpperCase().match(/[A-Z]/g);
+if (FREI && FREI.length) FRAGEN = FRAGEN.filter(function (f) { var m = String(f.kap).match(/^\s*([A-Z])\s*[·.:\-–]/); return !m || FREI.indexOf(m[1]) >= 0; });
+var VERSION = '3';
+var SPEICHER = 'physik-lernkartei';
+var INTERVALL = [0, 1, 2, 4, 7, 14];
+var MEISTER = 30;
+var STERNE = { 'Eule': 1, 'Löwe': 2, 'Fuchs': 3 };
+var SALZ = 'pl2cd-nuss-17';
+
+function $(id) { return document.getElementById(id); }
+function el(tag, props) {
+  var n = document.createElement(tag), k, v, i, kids = Array.prototype.slice.call(arguments, 2);
+  if (props) for (k in props) {
+    v = props[k];
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k === 'svg') n.innerHTML = v;            // nur feste, eigene SVG-Grafiken
+    else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  (function add(list) {
+    for (i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (c === null || c === undefined || c === false) continue;
+      if (Array.isArray(c)) { add(c); continue; }
+      n.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+    }
+  })(kids);
+  return n;
+}
+function mische(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+/* ================================================================ Grafiken */
+var ICO = {
+  stern: '<svg viewBox="0 0 24 24"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.2l6.1-.8z"/></svg>',
+  karten: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="11" rx="1.5"/><path d="M7 4h12.5a1.5 1.5 0 0 1 1.5 1.5V14"/></svg>',
+  balken: '<svg viewBox="0 0 24 24"><path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/></svg>',
+  medaille: '<svg viewBox="0 0 24 24"><circle cx="12" cy="14.5" r="5.8"/><path d="M8.6 9.6 6 3.5h4l2 4.2 2-4.2h4l-2.6 6.1"/></svg>',
+  senden: '<svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 2.6L13 21z"/><path d="M10 13.1 21 3"/></svg>',
+  pokal: '<svg viewBox="0 0 24 24"><path d="M7 4h10v4.5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a3 3 0 0 0 3 4M17 6h2.5a3 3 0 0 1-3 4M12 13.5V17M8.5 20.5h7M9.5 17h5"/></svg>',
+  flamme: '<svg viewBox="0 0 24 24"><path d="M12 3c1 4 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.6 1.4-4.2 2.6-5.3.2 2.1 1.1 3.2 2 3.4C10.9 9.2 10.8 6 12 3z"/></svg>',
+  kalender: '<svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10.5h16M9 3.5v4M15 3.5v4M8.5 14.5h2M13.5 14.5h2"/></svg>',
+  pfeil: '<svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg>',
+  haken: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  kasten: '<svg viewBox="0 0 24 24"><path d="M3.5 9.5h17v10h-17zM3.5 9.5 6.5 5h11l3 4.5M9.5 13.5h5"/></svg>',
+  lupe: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>',
+  teile: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.2"/><rect x="13" y="4" width="7" height="7" rx="1.2"/><rect x="4" y="13" width="7" height="7" rx="1.2"/><rect x="13" y="13" width="7" height="7" rx="1.2"/></svg>',
+  planet: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.3"/><ellipse cx="12" cy="12" rx="10" ry="3.4" transform="rotate(-22 12 12)"/></svg>',
+  sanduhr: '<svg viewBox="0 0 24 24"><path d="M6.5 3.5h11M6.5 20.5h11M7.5 3.5c0 4.5 4.5 5.5 4.5 8.5s-4.5 4-4.5 8.5M16.5 3.5c0 4.5-4.5 5.5-4.5 8.5s4.5 4 4.5 8.5"/></svg>',
+  teilchen: '<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="15.5" cy="8" r="3"/><circle cx="11.5" cy="15.5" r="3"/><circle cx="18" cy="15" r="2.6"/></svg>',
+  atom: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="9.5" ry="3.7"/><ellipse cx="12" cy="12" rx="9.5" ry="3.7" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.7" transform="rotate(-60 12 12)"/></svg>',
+  berg: '<svg viewBox="0 0 24 24"><path d="M3 19.5 9.5 8.5l4 6 2.5-3.5 5 8.5z"/></svg>',
+  mikro: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg>',
+  zu: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  sichern: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>',
+  laden: '<svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/></svg>',
+  stift: '<svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/><path d="M13.5 7l3.5 3.5"/></svg>',
+  ziel: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>'
+};
+function maehne() {
+  var s = '', i, a;
+  for (i = 0; i < 12; i++) { a = i / 12 * 2 * Math.PI; s += '<circle cx="' + (24 + 15.5 * Math.cos(a)).toFixed(1) + '" cy="' + (25 + 15.5 * Math.sin(a)).toFixed(1) + '" r="5.6"/>'; }
+  return s;
+}
+var TIER = {
+  'Eule': '<svg viewBox="0 0 48 48"><path d="M12 15 14.5 5.5 20 12.5Q24 10.8 28 12.5L33.5 5.5 36 15Q41.5 22 39.5 32 37.5 43.5 24 44 10.5 43.5 8.5 32 6.5 22 12 15Z" fill="#b8885a" stroke="#3a2a1c" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="24" cy="35.5" rx="9.5" ry="7" fill="#efdcbd"/><path d="M19.5 34.5q1.5 1.6 3 0M25.5 34.5q1.5 1.6 3 0M22.5 38.5q1.5 1.6 3 0" fill="none" stroke="#c9a57a" stroke-width="1.2" stroke-linecap="round"/><circle cx="18" cy="22.5" r="6.3" fill="#fff" stroke="#3a2a1c" stroke-width="1.6"/><circle cx="30" cy="22.5" r="6.3" fill="#fff" stroke="#3a2a1c" stroke-width="1.6"/><circle cx="18.7" cy="23.2" r="3" fill="#2a1d12"/><circle cx="29.3" cy="23.2" r="3" fill="#2a1d12"/><circle cx="19.8" cy="22" r="1" fill="#fff"/><circle cx="30.4" cy="22" r="1" fill="#fff"/><path d="M22 28.3 24 31.8 26 28.3Z" fill="#f2a93b" stroke="#3a2a1c" stroke-width="1" stroke-linejoin="round"/></svg>',
+  'Löwe': '<svg viewBox="0 0 48 48"><g fill="#d4832a" stroke="#5a3410" stroke-width="1.5">' + maehne() + '</g><circle cx="24" cy="25" r="15.5" fill="#d4832a"/><circle cx="14.5" cy="14.5" r="4.3" fill="#f3c06a" stroke="#5a3410" stroke-width="1.4"/><circle cx="33.5" cy="14.5" r="4.3" fill="#f3c06a" stroke="#5a3410" stroke-width="1.4"/><circle cx="24" cy="26" r="12.5" fill="#f6cf7a" stroke="#5a3410" stroke-width="1.5"/><circle cx="17.3" cy="29.5" r="2" fill="#f2a27c" opacity=".7"/><circle cx="30.7" cy="29.5" r="2" fill="#f2a27c" opacity=".7"/><path d="M17.6 24.3q2.2-2.6 4.4 0M26 24.3q2.2-2.6 4.4 0" fill="none" stroke="#3b2410" stroke-width="1.8" stroke-linecap="round"/><path d="M21.6 28.4h4.8L24 31.2Z" fill="#7a4520" stroke="#7a4520" stroke-width="1" stroke-linejoin="round"/><path d="M24 31.2q-1.6 2.6-4 1.2M24 31.2q1.6 2.6 4 1.2" fill="none" stroke="#5a3410" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  'Fuchs': '<svg viewBox="0 0 48 48"><path d="M8.5 9.5 19 15h10l10.5-5.5-2 14.5Q35.5 36 24 41.5 12.5 36 10.5 24Z" fill="#e0782f" stroke="#4a2410" stroke-width="1.7" stroke-linejoin="round"/><path d="M11.5 12.5 17.5 15.8 13.4 20.3ZM36.5 12.5 30.5 15.8 34.6 20.3Z" fill="#5a2d12"/><path d="M13.5 26.5Q24 22.5 34.5 26.5 31 36 24 40.2 17 36 13.5 26.5Z" fill="#fff7ec"/><path d="M16.8 23q2.1-2.4 4.2 0M27 23q2.1-2.4 4.2 0" fill="none" stroke="#2b1608" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="24" cy="32.4" rx="2.3" ry="1.7" fill="#2b1608"/><path d="M24 34.1q-1.8 2-3.6.7M24 34.1q1.8 2 3.6.7" fill="none" stroke="#2b1608" stroke-width="1.3" stroke-linecap="round"/></svg>'
+};
+function ico(name, extra) { return el('span', { 'class': 'svg ico' + (extra ? ' ' + extra : ''), svg: ICO[name] || ICO.stern, 'aria-hidden': 'true' }); }
+function tier(niv, cls) { return el('span', { 'class': 'svg tier' + (cls ? ' ' + cls : ''), svg: TIER[niv] || TIER['Löwe'], 'aria-hidden': 'true' }); }
+function stern() { var s = ico('stern'); s.className = 'svg'; return s; }
+Array.prototype.forEach.call(document.querySelectorAll('[data-ico]'), function (n) { n.innerHTML = ICO[n.getAttribute('data-ico')]; });
+
+/* ================================================================ Bildkarten */
+var BILD = (function () {
+  var INK = '#1d2431', GRAU = '#8a8f98', TEIL = '#8fb3e0', TEILR = '#24406b';
+  function svg(vb, inhalt, label) { return '<svg viewBox="' + vb + '" role="img" aria-label="' + (label || 'Bild') + '" xmlns="http://www.w3.org/2000/svg" font-family="Avenir Next,Segoe UI,system-ui,sans-serif">' + inhalt + '</svg>'; }
+  function kreis(x, y, r) { return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="' + TEIL + '" stroke="' + TEILR + '" stroke-width="1.6"/>'; }
+  function gefaess() { return '<path d="M22 12V160H218V12" fill="none" stroke="' + INK + '" stroke-width="3.5" stroke-linejoin="round"/>'; }
+  function fest() {
+    var s = '', i, j;
+    for (j = 0; j < 4; j++) for (i = 0; i < 8; i++) s += kreis(36 + i * 24.4, 147 - j * 24, 11);
+    return svg('0 0 240 172', gefaess() + s, 'Teilchen dicht und geordnet');
+  }
+  function fluessig() {
+    var s = '', i, j, n = 0;
+    for (j = 0; j < 4; j++) for (i = 0; i < 8; i++) {
+      if ((i * 5 + j * 3) % 7 === 0 || (j === 3 && i % 2 === 1)) continue;
+      var x = 36 + i * 23.5 + (j % 2) * 9 + ((i * 7 + j * 3) % 5 - 2) * 2.2;
+      var y = 147 - j * 21 + ((i * 3 + j * 5) % 5 - 2) * 2.2;
+      if (x > 205) x = 205;
+      s += kreis(x, y, 11); n++;
+    }
+    return svg('0 0 240 172', gefaess() + s, 'Teilchen dicht, aber ungeordnet');
+  }
+  function gas() {
+    var p = [[55, 40, 30, -10], [150, 30, -22, 14], [195, 92, -14, -24], [110, 85, 24, 18], [60, 128, 26, 8], [160, 140, 18, -20], [92, 150, -24, -6]], s = '';
+    p.forEach(function (q) {
+      var len = Math.sqrt(q[2] * q[2] + q[3] * q[3]), ux = q[2] / len, uy = q[3] / len;
+      s += '<line x1="' + (q[0] - ux * 14) + '" y1="' + (q[1] - uy * 14) + '" x2="' + (q[0] - ux * 34) + '" y2="' + (q[1] - uy * 34) + '" stroke="' + GRAU + '" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5"/>';
+      s += kreis(q[0], q[1], 11);
+    });
+    return svg('0 0 240 172', gefaess() + s, 'Teilchen mit großen Abständen');
+  }
+  function uebergang(von, nach) {
+    var P = { fest: [62, 160, 'fest'], fluessig: [258, 160, 'flüssig'], gas: [160, 40, 'gasförmig'] };
+    var s = '<defs><marker id="pg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="' + GRAU + '"/></marker><marker id="pd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="' + INK + '"/></marker></defs>';
+    var paare = [['fest', 'fluessig'], ['fluessig', 'fest'], ['fluessig', 'gas'], ['gas', 'fluessig'], ['fest', 'gas'], ['gas', 'fest']];
+    var etikett = '';
+    paare.forEach(function (pr) {
+      var a = P[pr[0]], b = P[pr[1]], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy), ux = dx / L, uy = dy / L;
+      var nx = -uy * 8, ny = ux * 8, k1 = 0.3, k2 = 0.7;
+      var x1 = a[0] + dx * k1 + nx, y1 = a[1] + dy * k1 + ny, x2 = a[0] + dx * k2 + nx, y2 = a[1] + dy * k2 + ny;
+      var an = pr[0] === von && pr[1] === nach;
+      s += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + (an ? INK : GRAU) + '" stroke-width="' + (an ? 4.5 : 1.6) + '" marker-end="url(#' + (an ? 'pd' : 'pg') + ')"' + (an ? '' : ' stroke-dasharray="5 4"') + '/>';
+      if (an) {
+        var mx = (x1 + x2) / 2 + nx * 2.6, my = (y1 + y2) / 2 + ny * 2.6;
+        etikett = '<circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="13" fill="#fff" stroke="' + INK + '" stroke-width="2"/><text x="' + mx.toFixed(1) + '" y="' + (my + 6).toFixed(1) + '" text-anchor="middle" font-size="18" font-weight="700" fill="' + INK + '">?</text>';
+      }
+    });
+    Object.keys(P).forEach(function (k) {
+      var p = P[k];
+      s += '<rect x="' + (p[0] - 50) + '" y="' + (p[1] - 17) + '" width="100" height="34" rx="6" fill="#fff" stroke="' + INK + '" stroke-width="2"/><text x="' + p[0] + '" y="' + (p[1] + 6) + '" text-anchor="middle" font-size="16" font-weight="600" fill="' + INK + '">' + p[2] + '</text>';
+    });
+    return svg('0 0 320 200', s + etikett, 'Übergänge zwischen den Aggregatzuständen');
+  }
+  var PLANETEN = [['Merkur', 4, '#9b9b9b'], ['Venus', 7, '#d2a36c'], ['Erde', 7.5, '#3d87c0'], ['Mars', 5.5, '#c3694a'], ['Jupiter', 18, '#d6aa7b'], ['Saturn', 14, '#d9c39d'], ['Uranus', 10, '#77c3c7'], ['Neptun', 10, '#4a69bb']];
+  var PX = [78, 110, 142, 174, 222, 284, 342, 392];
+  function planeten(mark) {
+    var s = '<circle cx="-40" cy="62" r="78" fill="#f2c24a" stroke="#b88912" stroke-width="2"/>', cy = 62;
+    PLANETEN.forEach(function (p, i) {
+      var x = PX[i];
+      if (p[0] === 'Saturn') s += '<ellipse cx="' + x + '" cy="' + cy + '" rx="' + (p[1] + 9) + '" ry="4.5" fill="none" stroke="#8f7a52" stroke-width="2"/>';
+      s += '<circle cx="' + x + '" cy="' + cy + '" r="' + p[1] + '" fill="' + p[2] + '" stroke="' + INK + '" stroke-width="1.3"/>';
+      if (mark === 0) s += '<text x="' + x + '" y="' + (i % 2 ? 112 : 98) + '" text-anchor="middle" font-size="11" fill="' + INK + '">' + p[0] + '</text>';
+    });
+    if (mark > 0) {
+      var x = PX[mark - 1], r = PLANETEN[mark - 1][1];
+      s += '<path d="M' + x + ' ' + (cy + r + 30) + 'V' + (cy + r + 8) + '" stroke="' + INK + '" stroke-width="3"/><path d="M' + (x - 6) + ' ' + (cy + r + 14) + 'L' + x + ' ' + (cy + r + 6) + 'L' + (x + 6) + ' ' + (cy + r + 14) + '" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
+      s += '<text x="' + x + '" y="' + (cy + r + 50) + '" text-anchor="middle" font-size="20" font-weight="700" fill="' + INK + '">?</text>';
+    }
+    return svg('0 0 420 ' + (mark === 0 ? 122 : 130), s, 'Die acht Planeten');
+  }
+  function sternPlanetMond() {
+    var s = '<circle cx="70" cy="95" r="150" fill="none" stroke="' + GRAU + '" stroke-dasharray="4 5" stroke-width="1.4"/>';
+    for (var i = 0; i < 12; i++) { var a = i / 12 * 2 * Math.PI; s += '<line x1="' + (70 + 36 * Math.cos(a)).toFixed(1) + '" y1="' + (95 + 36 * Math.sin(a)).toFixed(1) + '" x2="' + (70 + 46 * Math.cos(a)).toFixed(1) + '" y2="' + (95 + 46 * Math.sin(a)).toFixed(1) + '" stroke="#b88912" stroke-width="3" stroke-linecap="round"/>'; }
+    s += '<circle cx="70" cy="95" r="30" fill="#f2c24a" stroke="#b88912" stroke-width="2"/>';
+    s += '<circle cx="216" cy="95" r="38" fill="none" stroke="' + GRAU + '" stroke-dasharray="3 4" stroke-width="1.3"/>';
+    s += '<circle cx="216" cy="95" r="14" fill="#3d87c0" stroke="' + INK + '" stroke-width="1.5"/>';
+    s += '<circle cx="243" cy="68" r="6" fill="#c9c9c9" stroke="' + INK + '" stroke-width="1.5"/>';
+    s += '<path d="M270 40L251 60" stroke="' + INK + '" stroke-width="3"/><path d="M250 51L249 62L259 58" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
+    s += '<text x="280" y="38" font-size="20" font-weight="700" fill="' + INK + '">?</text>';
+    return svg('0 0 310 190', s, 'Stern, Planet und markierter Himmelskörper');
+  }
+  function adresse(loesung) {
+    var r = [['Universum', 10, 10, 300, 176], ['Galaxienhaufen', 34, 32, 252, 140], ['?', 58, 54, 204, 104], ['Sonnensystem', 82, 76, 156, 68]], s = '';
+    r.forEach(function (q, i) {
+      var frage = q[0] === '?', txt = frage ? (loesung ? 'Milchstraße' : '?') : q[0];
+      s += '<rect x="' + q[1] + '" y="' + q[2] + '" width="' + q[3] + '" height="' + q[4] + '" rx="12" fill="' + (frage ? '#fff3c4' : (i % 2 ? '#f4f1ea' : '#fff')) + '" stroke="' + INK + '" stroke-width="' + (frage ? 3 : 1.6) + '"/>';
+      s += '<text x="' + (q[1] + 10) + '" y="' + (q[2] + 16) + '" font-size="' + (frage && !loesung ? 18 : 12) + '" font-weight="' + (frage ? 700 : 600) + '" fill="' + INK + '">' + txt + '</text>';
+    });
+    s += '<circle cx="160" cy="122" r="9" fill="#3d87c0" stroke="' + INK + '" stroke-width="1.5"/><text x="174" y="126" font-size="12" font-weight="600" fill="' + INK + '">Erde</text>';
+    return svg('0 0 320 196', s, 'Kosmische Adresse der Erde');
+  }
+  function tinte() {
+    function glas(x0, buchstabe, verteilt) {
+      var s = '<rect x="' + x0 + '" y="40" width="96" height="104" fill="#e6f1fb"/>';
+      if (!verteilt) {
+        s += '<path d="M' + (x0 + 48) + ' 40 C' + (x0 + 44) + ' 80,' + (x0 + 54) + ' 100,' + (x0 + 46) + ' 122" stroke="#5a6170" stroke-width="2.5" fill="none" opacity=".7"/>';
+        s += '<ellipse cx="' + (x0 + 46) + '" cy="132" rx="20" ry="9" fill="#2f3542" opacity=".85"/>';
+      } else {
+        for (var i = 0; i < 42; i++) { var px = x0 + 8 + ((i * 37) % 80), py = 50 + ((i * 53) % 88); s += '<circle cx="' + px + '" cy="' + py + '" r="' + (2 + (i % 3)) + '" fill="#2f3542" opacity="' + (0.35 + (i % 4) * 0.12).toFixed(2) + '"/>'; }
+        s += '<ellipse cx="' + (x0 + 48) + '" cy="132" rx="34" ry="9" fill="#2f3542" opacity=".35"/>';
+      }
+      s += '<path d="M' + x0 + ' 22V144H' + (x0 + 96) + 'V22" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
+      s += '<text x="' + (x0 + 48) + '" y="172" text-anchor="middle" font-size="22" font-weight="700" fill="' + INK + '">' + buchstabe + '</text>';
+      return s;
+    }
+    return svg('0 0 300 182', glas(30, 'A', false) + glas(174, 'B', true), 'Zwei Gläser mit Tinte');
+  }
+  function zeitstrahlEnde(loesung) {
+    var s = '', x0 = 20, x1 = 320;
+    s += '<text x="' + x0 + '" y="16" font-size="11" fill="' + GRAU + '">ganzer Zeitstrahl: 13,8 m · unten vergrößert: die letzten 10 cm</text>';
+    s += '<line x1="' + x0 + '" y1="30" x2="' + x1 + '" y2="30" stroke="' + INK + '" stroke-width="4"/>';
+    s += '<rect x="' + (x1 - 6) + '" y="22" width="8" height="16" fill="none" stroke="' + INK + '" stroke-width="1.5"/>';
+    s += '<path d="M' + (x1 - 6) + ' 38L' + x0 + ' 90M' + (x1 + 2) + ' 38L' + x1 + ' 90" stroke="' + GRAU + '" stroke-width="1.2" stroke-dasharray="3 3"/>';
+    s += '<line x1="' + x0 + '" y1="96" x2="' + x1 + '" y2="96" stroke="' + INK + '" stroke-width="5"/>';
+    function mark(anteil, oben, txt, fett) {
+      var x = x0 + (x1 - x0) * anteil, y = oben ? 84 : 108;
+      return '<line x1="' + x.toFixed(1) + '" y1="88" x2="' + x.toFixed(1) + '" y2="104" stroke="' + INK + '" stroke-width="2.5"/><text x="' + x.toFixed(1) + '" y="' + (oben ? y - 4 : y + 14) + '" text-anchor="' + (anteil > 0.9 ? 'end' : 'middle') + '" font-size="' + (fett ? 18 : 11) + '" font-weight="' + (fett ? 700 : 500) + '" fill="' + INK + '">' + txt + '</text>';
+    }
+    s += mark(0.34, true, loesung ? 'Dinosaurier sterben aus' : '?', !loesung);
+    s += mark(0.973, false, 'erste Menschen (2,7 mm)', false);
+    s += '<text x="' + x1 + '" y="146" text-anchor="end" font-size="11" fill="' + INK + '">Heute</text><line x1="' + x1 + '" y1="88" x2="' + x1 + '" y2="104" stroke="' + INK + '" stroke-width="2.5"/>';
+    s += '<text x="' + x0 + '" y="146" font-size="11" fill="' + GRAU + '">10 cm vor dem Ende</text>';
+    return svg('0 0 340 154', s, 'Ende des Zeitstrahls, vergrößert');
+  }
+  var KARTE = {
+    'fest': fest, 'fluessig': fluessig, 'gas': gas,
+    'ue-sublimieren': function () { return uebergang('fest', 'gas'); },
+    'ue-kondensieren': function () { return uebergang('gas', 'fluessig'); },
+    'ue-resublimieren': function () { return uebergang('gas', 'fest'); },
+    'planeten-0': function () { return planeten(0); },
+    'planeten-4': function () { return planeten(4); }, 'planeten-6': function () { return planeten(6); }, 'planeten-8': function () { return planeten(8); },
+    'stern-planet-mond': sternPlanetMond,
+    'adresse': function () { return adresse(false); }, 'adresse-loesung': function () { return adresse(true); },
+    'tinte': tinte,
+    'zeitstrahl-ende': function () { return zeitstrahlEnde(false); }, 'zeitstrahl-ende-loesung': function () { return zeitstrahlEnde(true); }
+  };
+  return function (key) { var f = KARTE[key]; return f ? f() : ''; };
+})();
+
+/* ================================================================ Kapitel */
+var KAPITEL = [], KAP = {}, BYID = {};
+FRAGEN.forEach(function (f) {
+  BYID[f.id] = f;
+  if (!KAP[f.kap]) {
+    var m = String(f.kap).match(/^\s*([A-Z])\s*[·.:\-–]\s*(.+)$/);
+    var o = { key: f.kap, bu: m ? m[1] : String.fromCharCode(65 + KAPITEL.length), name: m ? m[2] : f.kap, ids: [] };
+    KAP[f.kap] = o; KAPITEL.push(o);
+  }
+  KAP[f.kap].ids.push(f.id);
+  if (!STERNE[f.niv]) f.niv = 'Löwe';
+});
+var EIGEN_KAP = 'M · Meine Karten';
+function eigeneKarten() {
+  return (D.eigene || []).map(function (e) { return { id: e.id, kap: EIGEN_KAP, niv: 'Eule', frage: e.frage, antwort: e.antwort, kw: '', mind: 0, reihe: false, auswahl: [], eigene: true, vorschlag: e.vorschlag }; });
+}
+function karteVon(id) { if (BYID[id]) return BYID[id]; var e = eigeneKarten().filter(function (k) { return k.id === id; }); return e[0] || null; }
+var KAP_ABZ = { A: ['Forschergeist', 'lupe'], B: ['Gebietskenner*in', 'teile'], C: ['Sternenkundig', 'planet'], D: ['Zeitreisende*r', 'sanduhr'], E: ['Teilchen-Profi', 'teilchen'], F: ['Atom-Ass', 'atom'] };
+
+/* ================================================================ Speicher */
+function leer() { return { v: 1, name: '', eigene: [], karten: {}, sterne: 0, woche: {}, tage: [], abz: {}, antworten: 0, richtig: 0, niv: { 'Eule': 0, 'Löwe': 0, 'Fuchs': 0 }, kapAus: null, abgabe: 0, ts: 0 }; }
+function laden() {
+  try {
+    var s = localStorage.getItem(SPEICHER);
+    if (s) { var d = JSON.parse(s); var l = leer(); for (var k in d) l[k] = d[k]; l.niv = Object.assign(leer().niv, d.niv || {}); return l; }
+  } catch (e) {}
+  return leer();
+}
+var speicherGeht = (function () { try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); return true; } catch (e) { return false; } })();
+var D = laden();
+function speichern() { D.ts = Date.now(); try { localStorage.setItem(SPEICHER, JSON.stringify(D)); } catch (e) { speicherGeht = false; } $('sterneKopf').textContent = D.sterne; }
+
+/* ================================================================ Zeit */
+function tagNr(d) { d = d || new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }
+function wocheKey(d) {
+  d = d || new Date();
+  var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), wt = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - wt);
+  var y = t.getUTCFullYear(), n = Math.ceil(((t - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7);
+  return y + '-W' + (n < 10 ? '0' : '') + n;
+}
+function datumText(ms) { return new Date(ms).toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' }); }
+
+/* ================================================================ Auswertung */
+function serie() {
+  var set = {}, t = tagNr(), n = 0;
+  D.tage.forEach(function (x) { set[x] = 1; });
+  if (!set[t]) t--;
+  while (set[t]) { n++; t--; }
+  return n;
+}
+function statistik() {
+  var heute = tagNr(), s = { sicher: 0, arbeit: 0, neu: 0, faellig: 0, gesamt: FRAGEN.length, kap: {}, fach: [0, 0, 0, 0, 0, 0] };
+  KAPITEL.forEach(function (k) { s.kap[k.bu] = { name: k.name, gesamt: k.ids.length, sicher: 0, arbeit: 0, neu: 0 }; });
+  FRAGEN.forEach(function (f) {
+    var c = D.karten[f.id], K = s.kap[KAP[f.kap].bu];
+    if (!c) { s.neu++; K.neu++; return; }
+    s.fach[c.f]++;
+    if (c.f >= 3) { s.sicher++; K.sicher++; } else { s.arbeit++; K.arbeit++; }
+    if (c.n <= heute) s.faellig++;
+  });
+  s.serie = serie();
+  s.lerntage = D.tage.length;
+  s.quote = D.antworten ? Math.round(100 * D.richtig / D.antworten) : 0;
+  s.sterneWoche = D.woche[wocheKey()] || 0;
+  return s;
+}
+function neuHeute() { var h = tagNr(), n = 0; for (var id in D.karten) if (D.karten[id].e === h && BYID[id]) n++; return n; }
+function kapAuswahl() {
+  var alle = KAPITEL.map(function (k) { return k.bu; });
+  var a = Array.isArray(D.kapAus) ? D.kapAus.filter(function (b) { return alle.indexOf(b) >= 0; }) : alle;
+  return a.length ? a : alle;
+}
+
+/* ================================================================ Antwort prüfen */
+function norm(s) {
+  s = String(s || '').toLowerCase()
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/[−–]/g, '-')
+    .replace(/(\d),(\d)/g, '$1.$2');
+  var vorher;
+  do { vorher = s; s = s.replace(/(\d)[ .  '](\d{3})(?!\d)/g, '$1$2'); } while (s !== vorher);
+  s = s.replace(/(\d)\.(\d)/g, '$1\u0001$2').replace(/\./g, ' ').replace(/\u0001/g, '.');
+  s = s.replace(/[^a-z0-9.\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  return s;
+}
+function lev(a, b) {
+  var m = a.length, n = b.length, i, j, d = [], alt;
+  if (!m) return n; if (!n) return m;
+  for (j = 0; j <= n; j++) d[j] = j;
+  for (i = 1; i <= m; i++) {
+    alt = d[0]; d[0] = i;
+    for (j = 1; j <= n; j++) { var t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, alt + (a[i - 1] === b[j - 1] ? 0 : 1)); alt = t; }
+  }
+  return d[n];
+}
+function gruppen(kw) {
+  return String(kw || '').split(';').map(function (g) {
+    var alts = g.split('/').map(function (a) { return a.trim(); }).filter(Boolean).map(function (a) { return norm(a); }).filter(Boolean);
+    return alts;
+  }).filter(function (g) { return g.length; });
+}
+function wortPasst(w, a) {
+  if (/\d/.test(a)) return w === a || (w.indexOf(a) === 0 && /^[a-z]/.test(w.slice(a.length)));
+  if (a.length <= 2) return w === a;
+  if (w.indexOf(a) === 0) return true;
+  if (a.length >= 5) {
+    var tol = a.length >= 9 ? 2 : 1, L;
+    for (L = a.length - 1; L <= a.length + 1; L++) if (w.length >= L && lev(w.slice(0, L), a) <= tol) return true;
+  }
+  return false;
+}
+function findeAlt(worte, text, a) {
+  if (a.indexOf(' ') >= 0) {
+    var idx = (' ' + text + ' ').indexOf(' ' + a);
+    if (idx < 0) return -1;
+    return text.slice(0, idx).split(' ').filter(Boolean).length;
+  }
+  for (var i = 0; i < worte.length; i++) if (wortPasst(worte[i], a)) return i;
+  return -1;
+}
+function pruefe(antwort, f) {
+  var G = gruppen(f.kw), text = norm(antwort), worte = text.split(' ').filter(Boolean);
+  var pos = G.map(function (alts) {
+    var best = -1;
+    alts.forEach(function (a) { var p = findeAlt(worte, text, a); if (p >= 0 && (best < 0 || p < best)) best = p; });
+    return best;
+  });
+  var gefunden = pos.filter(function (p) { return p >= 0; }).length;
+  var noetig = f.mind ? Math.min(f.mind, G.length) : G.length;
+  var reihe = true;
+  if (f.reihe) { var letzte = -1; pos.forEach(function (p) { if (p < 0) return; if (p < letzte) reihe = false; letzte = p; }); }
+  return { auto: G.length > 0, ok: G.length > 0 && gefunden >= noetig && reihe, gefunden: gefunden, noetig: noetig, gesamt: G.length, reihe: reihe, gruppen: G };
+}
+function markiert(antwort, G) {
+  var alle = []; G.forEach(function (g) { alle = alle.concat(g); });
+  var box = document.createDocumentFragment();
+  String(antwort).split(/(\s+)/).forEach(function (stueck) {
+    if (!stueck) return;
+    if (/^\s+$/.test(stueck)) { box.appendChild(document.createTextNode(stueck)); return; }
+    var ws = norm(stueck).split(' ').filter(Boolean), treffer = false;
+    ws.forEach(function (w) { alle.forEach(function (a) { if (a.indexOf(' ') < 0 && wortPasst(w, a)) treffer = true; }); });
+    box.appendChild(treffer ? el('mark', { text: stueck }) : document.createTextNode(stueck));
+  });
+  return box;
+}
+
+/* ================================================================ Abzeichen */
+var ABZ = [
+  { id: 'erster', name: 'Erster Treffer', text: 'Die erste Karte gewusst.', bonus: 2, ico: 'stern', test: function (d) { return d.richtig >= 1; } },
+  { id: 'r10', name: 'Zehnerpack', text: '10 Karten gewusst.', bonus: 5, ico: 'stern', test: function (d) { return d.richtig >= 10; } },
+  { id: 'r50', name: 'Fünfziger', text: '50 Karten gewusst.', bonus: 10, ico: 'pokal', test: function (d) { return d.richtig >= 50; } },
+  { id: 'r100', name: 'Hunderter', text: '100 Karten gewusst.', bonus: 20, ico: 'pokal', test: function (d) { return d.richtig >= 100; } },
+  { id: 'r250', name: 'Wissensberg', text: '250 Karten gewusst.', bonus: 30, ico: 'berg', test: function (d) { return d.richtig >= 250; } },
+  { id: 'serie3', name: 'Dranbleiber*in', text: 'An 3 Tagen hintereinander gelernt.', bonus: 5, ico: 'flamme', test: function (d, s) { return s.serie >= 3; } },
+  { id: 'serie7', name: 'Wochenheld*in', text: 'An 7 Tagen hintereinander gelernt.', bonus: 15, ico: 'flamme', test: function (d, s) { return s.serie >= 7; } },
+  { id: 'tage10', name: 'Stammgast', text: 'An 10 verschiedenen Tagen gelernt.', bonus: 10, ico: 'kalender', test: function (d) { return d.tage.length >= 10; } },
+  { id: 'eule20', name: 'Eulenblick', text: '20 Eulen-Karten gewusst.', bonus: 5, tier: 'Eule', test: function (d) { return d.niv['Eule'] >= 20; } },
+  { id: 'loewe20', name: 'Löwenmut', text: '20 Löwen-Karten gewusst.', bonus: 8, tier: 'Löwe', test: function (d) { return d.niv['Löwe'] >= 20; } },
+  { id: 'fuchs10', name: 'Fuchsbau', text: '10 Fuchs-Karten gewusst.', bonus: 10, tier: 'Fuchs', test: function (d) { return d.niv['Fuchs'] >= 10; } },
+  { id: 'fach5', name: 'Ganz oben', text: 'Die erste Karte ist im Fach 5 angekommen.', bonus: 3, ico: 'pfeil', test: function (d) { for (var id in d.karten) if (d.karten[id].f >= 5) return true; return false; } },
+  { id: 'comeback', name: 'Comeback', text: 'Eine Karte, die einmal falsch war, bis ins Fach 3 gebracht.', bonus: 5, ico: 'pfeil', test: function (d) { for (var id in d.karten) { var c = d.karten[id]; if (c.w > 0 && c.f >= 3) return true; } return false; } },
+  { id: 'entdecker', name: 'Entdecker*in', text: 'Jede Karte mindestens einmal geübt.', bonus: 10, ico: 'lupe', test: function (d, s) { return s.neu === 0 && s.gesamt > 0; } },
+  { id: 'eigene1', name: 'Kartenschreiber*in', text: 'Die erste eigene Karte geschrieben.', bonus: 2, ico: 'stift', test: function (d) { return (d.eigene || []).length >= 1; } },
+  { id: 'vorschlag', name: 'Ideengeber*in', text: 'Eine eigene Karte vorgeschlagen.', bonus: 3, ico: 'senden', ereignis: true },
+  { id: 'perfekt', name: 'Perfekte Runde', text: 'Eine Lernrunde mit mindestens 10 Karten ohne Fehler.', bonus: 5, ico: 'haken', ereignis: true },
+  { id: 'leer', name: 'Kasten leer', text: 'An einem Tag alle fälligen Karten geschafft (mindestens 10).', bonus: 3, ico: 'kasten', ereignis: true }
+].concat(KAPITEL.map(function (k) {
+  var a = KAP_ABZ[k.bu] || ['Profi ' + k.bu, 'stern'];
+  return { id: 'kap' + k.bu, name: a[0], text: 'Alle Karten aus „' + k.name + '“ sind sicher (Fach 3 oder höher).', bonus: 15, ico: a[1],
+    test: function (d, s) { var K = s.kap[k.bu]; return K.gesamt > 0 && K.sicher === K.gesamt; } };
+}));
+var feierListe = [];
+function pruefeAbzeichen(ereignisse) {
+  ereignisse = ereignisse || [];
+  var s = statistik(), neu = [], wk = wocheKey();
+  ABZ.forEach(function (a) {
+    if (D.abz[a.id]) return;
+    var ok = a.ereignis ? ereignisse.indexOf(a.id) >= 0 : a.test(D, s);
+    if (!ok) return;
+    D.abz[a.id] = tagNr();
+    D.sterne += a.bonus; D.woche[wk] = (D.woche[wk] || 0) + a.bonus;
+    neu.push(a);
+  });
+  if (neu.length) { speichern(); neu.forEach(function (a) { feierListe.push(a); }); if (R) R.neueAbz = R.neueAbz.concat(neu); zeigeFeier(); }
+  return neu;
+}
+function medaille(a, zu) {
+  return el('div', { 'class': 'medaille' + (zu ? ' zu' : '') },
+    el('div', { 'class': 'rund' }, a.tier ? tier(a.tier) : ico(a.ico)),
+    el('b', { text: a.name }), el('span', { text: a.text }),
+    el('em', { text: zu ? '+' + a.bonus + ' Sterne' : 'geschafft · +' + a.bonus + ' Sterne' }));
+}
+function zeigeFeier() {
+  var box = $('feier');
+  if (!box.hidden || !feierListe.length) return;
+  var a = feierListe.shift();
+  box.innerHTML = '';
+  box.appendChild(el('div', { 'class': 'tafel' },
+    el('p', { 'class': 'leise', text: 'Neues Abzeichen!' }),
+    medaille(a, false),
+    el('button', { 'class': 'knopf gross', text: 'Super!', onclick: function () { box.hidden = true; zeigeFeier(); } })));
+  box.hidden = false;
+}
+
+/* ================================================================ Lernrunde */
+var R = null;
+function rundeIds(frei) {
+  if (Array.isArray(frei)) return frei.filter(function (id) { return karteVon(id); });
+  var heute = tagNr(), aus = kapAuswahl();
+  var pool = FRAGEN.filter(function (f) { return aus.indexOf(KAP[f.kap].bu) >= 0; }).concat(eigeneKarten());
+  if (frei) {
+    var ges = pool.filter(function (f) { return D.karten[f.id]; });
+    ges = mische(ges).sort(function (a, b) { return D.karten[a.id].f - D.karten[b.id].f; });
+    return ges.slice(0, E.kartenProRunde).map(function (f) { return f.id; });
+  }
+  var faellig = pool.filter(function (f) { return D.karten[f.id] && D.karten[f.id].n <= heute; });
+  var gruppiert = [[], [], [], [], [], []];
+  faellig.forEach(function (f) { gruppiert[D.karten[f.id].f].push(f.id); });
+  var ids = [];
+  gruppiert.forEach(function (g) { ids = ids.concat(mische(g)); });
+  var limit = Math.max(0, E.neueProTag - neuHeute());
+  var neu = pool.filter(function (f) { return !D.karten[f.id] && !f.eigene; }).slice(0, limit).map(function (f) { return f.id; })
+    .concat(pool.filter(function (f) { return !D.karten[f.id] && f.eigene; }).map(function (f) { return f.id; }));
+  return ids.concat(neu).slice(0, E.kartenProRunde);
+}
+function verfuegbar() { return rundeIds(false).length; }
+function starteRunde(frei) {
+  var ids = rundeIds(frei);
+  if (!ids.length) return;
+  R = { ids: ids, pos: 0, frei: !!frei, schwer: Array.isArray(frei), falsch: {}, hilfe: {}, versuche: {}, sterne: 0, richtig: 0, falschN: 0, beantwortet: 0, fehlerfrei: true, neueAbz: [], faelligStart: statistik().faellig, eingabe: '' };
+  $('runde').hidden = false;
+  document.body.style.overflow = 'hidden';
+  zeigeKarte();
+}
+function beendeRunde() {
+  R = null; $('runde').hidden = true; document.body.style.overflow = '';
+  zeigeTab(aktiverTab);
+}
+function rundenKopf() {
+  var anteil = R ? Math.round(100 * R.pos / R.ids.length) : 100;
+  return el('div', { 'class': 'rkopf' },
+    el('button', { 'class': 'zu', 'aria-label': 'Runde beenden', onclick: function () { beendeRunde(); } }, ico('zu')),
+    el('div', { 'class': 'fort' }, el('i', { style: 'width:' + anteil + '%' })),
+    el('div', { 'class': 'zahl', text: R ? Math.min(R.pos + 1, R.ids.length) + ' / ' + R.ids.length : '' }));
+}
+function kartenKopf(f) {
+  var c = D.karten[f.id], k = KAP[f.kap];
+  return el('div', { 'class': 'kkopf' },
+    E.niveauSymbole && !f.eigene ? tier(f.niv) : null,
+    E.niveauSymbole && !f.eigene ? el('span', { 'class': 'niv', text: f.niv }) : null,
+    f.eigene ? ico('stift') : null,
+    el('span', { 'class': 'kap', text: f.eigene ? 'Meine eigene Karte' : k.bu + ' · ' + k.name }),
+    el('span', { 'class': 'fachmarke', text: !c ? 'neu' : (c.f === 0 ? 'nicht gewusst' : 'Fach ' + c.f) }));
+}
+function seite(inhalt) {
+  var r = $('runde'); r.innerHTML = '';
+  r.appendChild(rundenKopf());
+  r.appendChild(el('div', { 'class': 'rinhalt' }, inhalt));
+  r.scrollTop = 0;
+}
+function zeigeKarte() {
+  if (R.pos >= R.ids.length) { zeigeEnde(); return; }
+  var f = karteVon(R.ids[R.pos]);
+  if (!f) { R.pos++; zeigeKarte(); return; }
+  var feld = el('textarea', { 'class': 'antwortfeld linien', placeholder: 'Deine Antwort …', rows: '4', autocapitalize: 'sentences', spellcheck: 'false' });
+  var karte;
+  function umdrehen() {
+    var t = feld.value.trim();
+    if (t.length < 2) {
+      karte.classList.remove('wackeln'); void karte.offsetWidth; karte.classList.add('wackeln');
+      hinweis.hidden = false; feld.focus(); return;
+    }
+    zeigeRueckseite(f, t, null);
+  }
+  var hinweis = el('div', { 'class': 'hinweis', hidden: true, text: 'Schreib zuerst deine Antwort auf – oder tippe auf „Weiß ich nicht“.' });
+  feld.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); umdrehen(); } });
+  var hilfe = E.hilfeEule && f.niv === 'Eule' && f.auswahl && f.auswahl.length && !R.frei;
+  karte = el('div', { 'class': 'karte' },
+    kartenKopf(f),
+    f.bild ? el('div', { 'class': 'bild', svg: BILD(f.bild) }) : null,
+    el('p', { 'class': 'frage linien', text: f.frage }),
+    feld,
+    el('div', { 'class': 'mikro' }, ico('mikro'), 'Du kannst auch sprechen: Mikrofon-Taste auf der Tastatur.'),
+    el('div', { 'class': 'kfuss' },
+      el('button', { 'class': 'knopf gross', onclick: umdrehen }, 'Umdrehen'),
+      hilfe ? el('button', { 'class': 'knopf hell', onclick: function () { zeigeHilfe(f); } }, 'Hilfe: Auswahl zeigen') : null,
+      el('button', { 'class': 'knopf leer', onclick: function () { zeigeRueckseite(f, '', 'weissnicht'); } }, 'Weiß ich nicht')));
+  seite([karte, hinweis]);
+  if (window.matchMedia && window.matchMedia('(hover: hover)').matches) setTimeout(function () { feld.focus(); }, 60);
+}
+function zeigeRueckseite(f, antwort, art) {
+  var p = art === 'weissnicht' ? null : pruefe(antwort, f);
+  var urteil, knoepfe;
+  if (art === 'weissnicht') {
+    urteil = el('div', { 'class': 'urteil nein', text: 'Schau dir die Lösung gut an – die Karte kommt gleich noch einmal.' });
+    knoepfe = [el('button', { 'class': 'knopf gross', onclick: function () { bewerte(f, 'falsch', ''); } }, 'Weiter')];
+  } else if (p.ok) {
+    var plus = R.frei || f.eigene || R.falsch[f.id] || R.hilfe[f.id] ? 0 : STERNE[f.niv];
+    urteil = el('div', { 'class': 'urteil ok' }, ico('haken'), 'Richtig!', plus ? el('span', { 'class': 'plus' }, '+' + plus, stern()) : null);
+    knoepfe = [el('button', { 'class': 'knopf gross gruen', onclick: function () { bewerte(f, 'auto', antwort); } }, 'Weiter')];
+  } else {
+    var txt = p.auto
+      ? (p.gefunden ? p.gefunden + ' von ' + p.noetig + ' wichtigen Wörtern gefunden' + (p.gefunden >= p.noetig && !p.reihe ? ', aber die Reihenfolge stimmt nicht' : '') + '. Vergleiche mit der Lösung.'
+                    : 'Vergleiche deine Antwort mit der Lösung.')
+      : 'Vergleiche deine Antwort mit der Lösung.';
+    urteil = el('div', { 'class': 'urteil teil', text: txt });
+    knoepfe = [
+      el('button', { 'class': 'knopf gruen', onclick: function () { bewerte(f, 'selbst', antwort); } }, 'Ich hatte es richtig'),
+      el('button', { 'class': 'knopf rot', onclick: function () { bewerte(f, 'falsch', antwort); } }, 'Nicht gewusst')];
+  }
+  var karte = el('div', { 'class': 'karte dreh' },
+    kartenKopf(f),
+    el('p', { 'class': 'frage', text: f.frage }),
+    urteil,
+    antwort ? el('div', { 'class': 'block' }, el('h3', { text: 'Deine Antwort' }), el('div', { 'class': 'text' }, p ? markiert(antwort, p.gruppen) : antwort)) : null,
+    el('div', { 'class': 'block loesung' }, el('h3', { text: 'Lösung' }),
+      (f.bildLoesung || f.bild) ? el('div', { 'class': 'bild klein', svg: BILD(f.bildLoesung || f.bild) }) : null,
+      el('div', { 'class': 'text', text: f.antwort })),
+    el('div', { 'class': 'kfuss' }, knoepfe));
+  seite(karte);
+}
+function zeigeHilfe(f) {
+  var optionen = mische([f.antwort].concat(f.auswahl.slice(0, 3)));
+  var liste = el('div', { 'class': 'auswahl' });
+  var fuss = el('div', { 'class': 'kfuss', hidden: true });
+  var info = el('div', { 'class': 'urteil', hidden: true });
+  optionen.forEach(function (o) {
+    liste.appendChild(el('button', { text: o, onclick: function (e) {
+      var richtig = o === f.antwort;
+      Array.prototype.forEach.call(liste.children, function (b) { b.disabled = true; if (b.textContent === f.antwort) b.className = 'richtig'; });
+      if (!richtig) e.currentTarget.className = 'falsch';
+      info.hidden = false;
+      info.className = 'urteil ' + (richtig ? 'ok' : 'nein');
+      info.textContent = richtig ? 'Richtig – mit Hilfe. Die Karte kommt gleich noch einmal, dann ohne Hilfe.' : 'Nicht ganz. Die richtige Antwort ist grün markiert.';
+      fuss.hidden = false;
+      fuss.appendChild(el('button', { 'class': 'knopf gross', onclick: function () { bewerte(f, richtig ? 'hilfe' : 'falsch', ''); } }, 'Weiter'));
+    } }));
+  });
+  seite(el('div', { 'class': 'karte dreh' }, kartenKopf(f), el('p', { 'class': 'frage', text: f.frage }), el('p', { 'class': 'leise', style: 'padding:0 1.1rem;margin:0', text: 'Welche Antwort passt?' }), liste, info, fuss));
+}
+function einreihen(id) { R.ids.splice(Math.min(R.pos + 4, R.ids.length), 0, id); }
+function bewerte(f, art, antwort) {
+  var heute = tagNr(), wk = wocheKey(), id = f.id, c = D.karten[id], istNeu = !c, plus = 0;
+  if (R.frei) {
+    if (art === 'auto' || art === 'selbst') R.richtig++; else if (art === 'falsch') R.falschN++;
+    R.pos++; zeigeKarte(); return;
+  }
+  if (!c) c = D.karten[id] = { f: 0, n: heute, r: 0, w: 0, e: heute, t: heute };
+  c.t = heute;
+  if (D.tage.indexOf(heute) < 0) { D.tage.push(heute); if (D.tage.length > 500) D.tage.shift(); }
+  if (art === 'auto' || art === 'selbst') {
+    if (!f.eigene) { D.antworten++; D.richtig++; }
+    c.r++; R.richtig++; R.beantwortet++;
+    if (R.falsch[id] || R.hilfe[id]) { c.f = 1; c.n = heute + 1; }
+    else {
+      var vorher = c.f;
+      if (!istNeu && vorher >= 5) { c.f = 5; c.n = heute + MEISTER; }
+      else { c.f = istNeu ? 1 : vorher + 1; c.n = heute + INTERVALL[c.f]; }
+      if (!f.eigene) {
+        plus = art === 'auto' ? STERNE[f.niv] : Math.ceil(STERNE[f.niv] / 2);
+        D.niv[f.niv] = (D.niv[f.niv] || 0) + 1;
+      }
+    }
+  } else if (art === 'hilfe') {
+    R.hilfe[id] = (R.hilfe[id] || 0) + 1;
+    c.n = heute;
+    if (R.hilfe[id] < 2) einreihen(id); else { c.f = 0; c.n = heute + 1; }
+  } else {
+    if (!f.eigene) D.antworten++;
+    c.w++; c.f = 0; c.n = heute; R.beantwortet++;
+    R.falsch[id] = true; R.fehlerfrei = false; R.falschN++;
+    R.versuche[id] = (R.versuche[id] || 0) + 1;
+    if (R.versuche[id] < 3) einreihen(id); else c.n = heute + 1;
+  }
+  if (plus) { D.sterne += plus; D.woche[wk] = (D.woche[wk] || 0) + plus; R.sterne += plus; }
+  speichern();
+  pruefeAbzeichen();
+  R.pos++;
+  zeigeKarte();
+}
+function zeigeEnde() {
+  var ereignisse = [];
+  if (!R.frei) {
+    if (R.fehlerfrei && R.beantwortet >= 10) ereignisse.push('perfekt');
+    if (R.faelligStart >= 10 && statistik().faellig === 0) ereignisse.push('leer');
+    pruefeAbzeichen(ereignisse);
+  }
+  var nochmal = !R.frei && verfuegbar() > 0;
+  var r = $('runde'); r.innerHTML = '';
+  var rk = rundenKopf(); r.appendChild(rk);
+  r.appendChild(el('div', { 'class': 'rinhalt' }, el('div', { 'class': 'tafel ende' },
+    el('h2', { text: R.schwer ? 'Schwierige Karten geübt!' : R.frei ? 'Freies Üben geschafft!' : 'Runde geschafft!' }),
+    R.frei ? el('p', { text: R.richtig + ' gewusst, ' + R.falschN + ' noch nicht. Freies Üben ändert die Fächer nicht und bringt keine Sterne.' })
+      : el('div', { 'class': 'riesig' }, '+' + R.sterne, stern()),
+    R.frei ? null : el('p', { text: R.richtig + ' gewusst · ' + R.falschN + '-mal noch nicht gewusst' }),
+    R.neueAbz.length ? el('p', { text: 'Neue Abzeichen: ' + R.neueAbz.map(function (a) { return a.name; }).join(', ') }) : null,
+    el('div', { style: 'display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1rem' },
+      nochmal ? el('button', { 'class': 'knopf gross', onclick: function () { starteRunde(false); } }, 'Noch eine Runde') : null,
+      el('button', { 'class': nochmal ? 'knopf gross hell' : 'knopf gross', onclick: beendeRunde }, 'Fertig')))));
+}
+
+/* ================================================================ Ansichten */
+var aktiverTab = 'lernen';
+function zeigeTab(name) {
+  aktiverTab = name;
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.setAttribute('aria-current', b.getAttribute('data-tab') === name ? 'true' : 'false'); });
+  var m = $('main'); m.innerHTML = '';
+  ({ lernen: ansichtLernen, fortschritt: ansichtFortschritt, abzeichen: ansichtAbzeichen, abgeben: ansichtAbgeben })[name](m);
+  window.scrollTo(0, 0);
+}
+function istIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function istApp() { return window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
+
+function ansichtLernen(m) {
+  var s = statistik(), heute = tagNr(), aus = kapAuswahl();
+  var faelligAus = FRAGEN.filter(function (f) { var c = D.karten[f.id]; return c && c.n <= heute && aus.indexOf(KAP[f.kap].bu) >= 0; }).length;
+  var neuMoeglich = Math.min(Math.max(0, E.neueProTag - neuHeute()), FRAGEN.filter(function (f) { return !D.karten[f.id] && aus.indexOf(KAP[f.kap].bu) >= 0; }).length);
+  var eig = eigeneKarten();
+  faelligAus += eig.filter(function (k) { return D.karten[k.id] && D.karten[k.id].n <= heute; }).length;
+  neuMoeglich += eig.filter(function (k) { return !D.karten[k.id]; }).length;
+  if (!speicherGeht) m.appendChild(el('div', { 'class': 'hinweis rot', text: 'Achtung: Auf diesem Gerät kann dein Lernstand gerade nicht gespeichert werden (vielleicht ein privates Fenster). Öffne die Seite in einem normalen Fenster.' }));
+  if (istIOS() && !istApp()) m.appendChild(el('div', { 'class': 'hinweis', text: 'Tipp: Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Dann hast du ein eigenes App-Symbol, und dein Lernstand bleibt sicher gespeichert.' }));
+  m.appendChild(el('h2', { text: D.name ? 'Hallo, ' + D.name + '!' : 'Hallo!' }));
+  var start = el('div', { 'class': 'tafel start' },
+    el('div', { 'class': 'zahlen' },
+      el('div', { 'class': 'gross' }, String(faelligAus + neuMoeglich), el('span', { text: 'Karten für heute' })),
+      el('p', { 'class': 'leise', style: 'margin:.4rem 0 0', text: faelligAus + ' zum Wiederholen · ' + neuMoeglich + ' neue' })),
+    faelligAus + neuMoeglich > 0
+      ? el('button', { 'class': 'knopf gross', onclick: function () { starteRunde(false); } }, 'Lernrunde starten')
+      : el('div', {}, el('p', { style: 'margin:0 0 .5rem;font-weight:600', text: 'Für heute ist alles geschafft!' }),
+          s.gesamt - s.neu > 0 ? el('button', { 'class': 'knopf hell', onclick: function () { starteRunde(true); } }, 'Freiwillig üben') : null));
+  m.appendChild(start);
+
+  m.appendChild(el('h2', { text: 'Welche Kapitel willst du lernen?' }));
+  var chips = el('div', { 'class': 'chips' });
+  KAPITEL.forEach(function (k) {
+    var an = aus.indexOf(k.bu) >= 0;
+    chips.appendChild(el('button', { 'class': 'chip', 'aria-pressed': an ? 'true' : 'false', onclick: function () {
+      var a = kapAuswahl().slice(), i = a.indexOf(k.bu);
+      if (i >= 0) { if (a.length > 1) a.splice(i, 1); } else a.push(k.bu);
+      D.kapAus = a.length === KAPITEL.length ? null : a; speichern(); zeigeTab('lernen');
+    } }, el('b', { text: k.bu }), k.name));
+  });
+  m.appendChild(chips);
+  if (FREI && FREI.length && (window.FRAGEN || []).some(function (f) { if (f.aktiv === false) return false; var mm = String(f.kap).match(/^\s*([A-Z])\s*[·.:\-–]/); return mm && FREI.indexOf(mm[1]) < 0; }))
+    m.appendChild(el('p', { 'class': 'leise', text: 'Weitere Kapitel werden freigeschaltet, sobald ihr sie im Unterricht gemacht habt.' }));
+
+  m.appendChild(el('h2', { text: 'Meine eigenen Karten' }));
+  var eigTafel = el('div', { 'class': 'tafel' });
+  eigTafel.appendChild(el('p', { style: 'margin-top:0', text: eig.length ? 'Du hast ' + eig.length + (eig.length === 1 ? ' eigene Karte' : ' eigene Karten') + '. Sie kommen in deinen Lernrunden vor – ohne Sterne, denn die Antwort kennst du ja selbst.' : 'Schreib dir eigene Karten zu dem, was du dir merken willst. Gute Karten kannst du ' + E.lehrkraft + ' auch vorschlagen.' }));
+  eig.slice().reverse().forEach(function (k) {
+    var c = D.karten[k.id];
+    eigTafel.appendChild(el('div', { 'class': 'eigenzeile' },
+      el('div', { 'class': 'eigentext' }, el('b', { text: k.frage }), el('span', { text: k.antwort })),
+      el('div', { 'class': 'eigenknoepfe' },
+        el('span', { 'class': 'leise', text: !c ? 'neu' : c.f === 0 ? 'nicht gewusst' : 'Fach ' + c.f }),
+        E.vorschlagLink ? (k.vorschlag ? el('span', { 'class': 'leise', text: 'vorgeschlagen ✓' }) : el('button', { 'class': 'knopf leer klein', onclick: function () { vorschlagen(k.id); } }, 'Vorschlagen')) : null,
+        el('button', { 'class': 'knopf leer klein', 'aria-label': 'Karte löschen', onclick: function () {
+          if (!confirm('Diese eigene Karte löschen?')) return;
+          D.eigene = D.eigene.filter(function (e) { return e.id !== k.id; }); delete D.karten[k.id]; speichern(); zeigeTab('lernen');
+        } }, 'Löschen'))));
+  });
+  eigTafel.appendChild(el('button', { 'class': 'knopf hell', style: 'margin-top:.6rem', onclick: function () { eigeneKarteSchreiben(); } }, ico('stift'), 'Eigene Karte schreiben'));
+  m.appendChild(eigTafel);
+
+  m.appendChild(el('h2', { text: 'Dein Karteikasten' }));
+  var wann = ['heute nochmal', 'morgen wieder', 'in 2 Tagen', 'in 4 Tagen', 'in 1 Woche', 'in 2 Wochen'];
+  eig.forEach(function (k) { var c = D.karten[k.id]; if (c) s.fach[c.f]++; });
+  var max = Math.max.apply(null, s.fach.concat([1]));
+  var kasten = el('div', { 'class': 'kasten' });
+  s.fach.forEach(function (n, i) {
+    kasten.appendChild(el('div', { 'class': 'fach' + (i === 0 ? ' null' : '') },
+      el('div', { 'class': 'reiter', text: i === 0 ? 'Nicht ge\u00adwusst' : 'Fach ' + i }),
+      el('div', { 'class': 'box' }, el('div', { 'class': 'stapel', style: 'height:' + Math.round(54 * n / max) + 'px' })),
+      el('div', { 'class': 'n', text: n }),
+      el('div', { 'class': 'wann', text: i === 0 ? 'kommt gleich wieder' : wann[i] })));
+  });
+  m.appendChild(el('div', { 'class': 'tafel' }, kasten,
+    el('p', { 'class': 'leise', style: 'margin:.8rem 0 0', text: 'Noch nie geübt: ' + s.neu + ' Karten. Gewusste Karten wandern ein Fach weiter und kommen erst später wieder. Nicht gewusste Karten kommen zurück ins Fach „Nicht gewusst“.' })));
+  m.appendChild(el('p', { 'class': 'fusszeile', text: E.titel + (E.klasse ? ' · ' + E.klasse : '') + ' · Version ' + VERSION }));
+}
+
+function ansichtFortschritt(m) {
+  var s = statistik();
+  m.appendChild(el('h2', { text: 'Dein Fortschritt' }));
+  var werte = [[D.sterne, 'Physik-Sterne'], [s.sterneWoche, 'Sterne diese Woche'], [s.sicher + ' / ' + s.gesamt, 'Karten sicher'], [Object.keys(D.abz).length, 'Abzeichen'], [s.lerntage, 'Lerntage'], [s.serie, 'Tage in Folge'], [D.antworten, 'Antworten'], [s.quote + ' %', 'davon gewusst']];
+  m.appendChild(el('div', { 'class': 'werte' }, werte.map(function (w) { return el('div', { 'class': 'wert' }, el('b', { text: w[0] }), el('span', { text: w[1] })); })));
+  m.appendChild(el('h2', { text: 'Wo bist du schon gut?' }));
+  var best = null;
+  KAPITEL.forEach(function (k) { var K = s.kap[k.bu]; var q = K.gesamt ? K.sicher / K.gesamt : 0; if (q > 0 && (!best || q > best.q)) best = { k: k, q: q }; });
+  var t = el('div', { 'class': 'tafel' },
+    el('div', { 'class': 'legende' }, el('span', {}, el('i', { style: 'background:var(--gruen)' }), 'sicher (Fach 3–5)'), el('span', {}, el('i', { style: 'background:#9cc8ac' }), 'in Arbeit')));
+  KAPITEL.forEach(function (k) {
+    var K = s.kap[k.bu], ps = K.gesamt ? 100 * K.sicher / K.gesamt : 0, pa = K.gesamt ? 100 * K.arbeit / K.gesamt : 0;
+    t.appendChild(el('div', { 'class': 'kapzeile' },
+      el('div', { 'class': 'bu', text: k.bu }),
+      el('div', { 'class': 'titel' }, el('b', { text: k.name, style: 'font-weight:600' }), el('span', { text: K.sicher + ' von ' + K.gesamt + ' sicher' })),
+      el('div', { 'class': 'balken' }, el('i', { 'class': 's', style: 'width:' + ps + '%' }), el('i', { 'class': 'a', style: 'width:' + pa + '%' }))));
+  });
+  if (best) t.appendChild(el('p', { 'class': 'leise', style: 'margin:.8rem 0 0', text: 'Am stärksten bist du gerade in „' + best.k.name + '“.' }));
+  m.appendChild(t);
+
+  m.appendChild(el('h2', { text: 'Deine schwierigsten Karten' }));
+  var schwer = schwierigsteKarten(5, true);
+  var st = el('div', { 'class': 'tafel' });
+  if (!schwer.length) st.appendChild(el('p', { style: 'margin:0', text: 'Noch keine – hier erscheinen die Karten, die du am öftesten nicht gewusst hast.' }));
+  else {
+    schwer.forEach(function (k) {
+      var c = D.karten[k.id];
+      st.appendChild(el('div', { 'class': 'eigenzeile' },
+        el('div', { 'class': 'eigentext' }, el('b', { text: k.frage }), el('span', { text: c.w + '-mal nicht gewusst · ' + (c.f === 0 ? 'im Fach „Nicht gewusst“' : 'jetzt im Fach ' + c.f) }))));
+    });
+    st.appendChild(el('button', { 'class': 'knopf', style: 'margin-top:.7rem', onclick: function () { starteRunde(schwer.map(function (k) { return k.id; })); } }, 'Diese Karten jetzt üben'));
+    st.appendChild(el('p', { 'class': 'leise', style: 'margin-bottom:0', text: 'Extra-Übung: ändert die Fächer nicht und bringt keine Sterne – aber sie hilft beim nächsten Mal.' }));
+  }
+  m.appendChild(st);
+
+  m.appendChild(el('h2', { text: 'Lernstand sichern' }));
+  m.appendChild(sicherungTafel());
+}
+
+/* ================================================================ Sicherung */
+function b64aus(t) { var b = new TextEncoder().encode(t), s = ''; for (var i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); }
+function b64ein(t) { var s = atob(t), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new TextDecoder().decode(b); }
+function sicherungJSON() {
+  D.gesichert = Date.now(); speichern();
+  var daten = JSON.stringify(D);
+  return JSON.stringify({ app: 'physik-lernkartei', version: VERSION, datum: new Date().toISOString(), daten: JSON.parse(daten), pc: pruefcode('sicherung|' + daten) });
+}
+function sicherungCode() { return 'PLK.' + b64aus(sicherungJSON()); }
+function sicherungLesen(text) {
+  text = String(text || '').trim();
+  var m = text.replace(/[\r\n]+/g, '').match(/PLK\.([A-Za-z0-9+\/]+={0,2})/);
+  if (m) { try { text = b64ein(m[1]); } catch (e) { throw new Error('Der Code ist nicht vollständig. Kopiere ihn bitte noch einmal ganz.'); } }
+  var h; try { h = JSON.parse(text); } catch (e) { throw new Error('Das ist keine Sicherung der Physik-Lernkartei.'); }
+  if (!h || h.app !== 'physik-lernkartei' || !h.daten || typeof h.daten.karten !== 'object') throw new Error('Das ist keine Sicherung der Physik-Lernkartei.');
+  if (h.pc !== pruefcode('sicherung|' + JSON.stringify(h.daten))) throw new Error('Diese Sicherung wurde verändert und kann nicht geladen werden.');
+  return h;
+}
+function sicherungEinspielen(text) {
+  var h;
+  try { h = sicherungLesen(text); } catch (e) { alert(e.message); return false; }
+  var d = h.daten, wann = new Date(h.datum).toLocaleDateString('de-AT');
+  if (!confirm('Sicherung von ' + (d.name || 'ohne Namen') + ' vom ' + wann + ' laden (' + (d.sterne || 0) + ' Sterne)?\n\nDein jetziger Lernstand auf diesem Gerät wird dabei ersetzt.')) return false;
+  var l = leer(); for (var k in d) l[k] = d[k]; l.niv = Object.assign(leer().niv, d.niv || {});
+  D = l; speichern(); zeigeTab('fortschritt');
+  return true;
+}
+function sicherungTafel() {
+  var wann = D.gesichert ? new Date(D.gesichert).toLocaleDateString('de-AT') : null;
+  var info = el('p', { 'class': 'leise', style: 'margin:.7rem 0 0' });
+  var codeBox = el('div', { hidden: true, style: 'margin-top:.8rem' });
+  var datei = el('input', { type: 'file', accept: '.json,.txt,application/json,text/plain', hidden: true, onchange: function (e) {
+    var file = e.target.files[0]; if (!file) return;
+    var rd = new FileReader(); rd.onload = function () { sicherungEinspielen(rd.result); }; rd.readAsText(file);
+    e.target.value = '';
+  } });
+  async function speichernAlsDatei() {
+    var name = 'Physik-Lernkartei-Sicherung-' + (D.name || 'ich').replace(/[^A-Za-zÄÖÜäöüß0-9]+/g, '-') + '-' + new Date().toISOString().slice(0, 10) + '.json';
+    var text = sicherungJSON();
+    try {
+      var f = new File([text], name, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Physik-Lernkartei: Sicherung' }); info.textContent = 'Gesichert. Bewahre die Datei gut auf (z. B. in „Dateien“ oder OneDrive).'; return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    var a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: name });
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    info.textContent = 'Die Datei ist im Ordner „Downloads“ gespeichert.';
+  }
+  async function codeKopieren() {
+    var code = sicherungCode(), feld = el('textarea', { rows: '3', readonly: true, style: 'width:100%;font-size:.75rem;border:1.5px solid #22305a40;border-radius:8px;padding:.5rem;background:#fff' });
+    feld.value = code;
+    codeBox.innerHTML = ''; codeBox.hidden = false;
+    codeBox.appendChild(feld);
+    try { await navigator.clipboard.writeText(code); codeBox.appendChild(el('p', { 'class': 'leise', text: 'Der Code ist kopiert. Füge ihn in eine Notiz, in OneNote oder in eine Nachricht an dich selbst ein.' })); }
+    catch (e) { feld.focus(); feld.select(); codeBox.appendChild(el('p', { 'class': 'leise', text: 'Markiere den ganzen Code und kopiere ihn. Füge ihn in eine Notiz oder in OneNote ein.' })); }
+  }
+  function codeEinfuegen() {
+    var feld = el('textarea', { rows: '3', placeholder: 'Sicherungscode hier einfügen (beginnt mit PLK.)', style: 'width:100%;font-size:.85rem;border:1.5px solid #22305a40;border-radius:8px;padding:.5rem;background:#fff' });
+    codeBox.innerHTML = ''; codeBox.hidden = false;
+    codeBox.appendChild(feld);
+    codeBox.appendChild(el('button', { 'class': 'knopf', style: 'margin-top:.5rem', onclick: function () { sicherungEinspielen(feld.value); } }, 'Code einspielen'));
+    feld.focus();
+  }
+  if (wann) info.textContent = 'Letzte Sicherung: ' + wann + '.';
+  else if (D.antworten >= 30) info.textContent = 'Du hast noch nie gesichert. Mach jetzt eine Sicherung!';
+  return el('div', { 'class': 'tafel' },
+    el('p', { style: 'margin-top:0', text: 'Dein Lernstand ist nur auf diesem iPad gespeichert. Mach ab und zu eine Sicherung – dann kannst du auf einem neuen iPad genau da weitermachen, wo du warst.' }),
+    el('div', { style: 'display:flex;gap:.6rem;flex-wrap:wrap' },
+      el('button', { 'class': 'knopf hell', onclick: speichernAlsDatei }, ico('sichern'), 'Sicherung speichern'),
+      el('button', { 'class': 'knopf leer', onclick: codeKopieren }, 'Code kopieren')),
+    el('div', { style: 'display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem' },
+      el('button', { 'class': 'knopf leer', onclick: function () { datei.click(); } }, ico('laden'), 'Sicherung laden'),
+      el('button', { 'class': 'knopf leer', onclick: codeEinfuegen }, 'Code einfügen'), datei),
+    info, codeBox);
+}
+
+function ansichtAbzeichen(m) {
+  var n = Object.keys(D.abz).length;
+  klassenzielTafel(m);
+  m.appendChild(el('h2', { text: 'Deine Abzeichen' }));
+  m.appendChild(el('p', { 'class': 'leise', text: n + ' von ' + ABZ.length + ' geschafft. Jedes Abzeichen bringt Extra-Sterne.' }));
+  var g = el('div', { 'class': 'medaillen' });
+  ABZ.filter(function (a) { return D.abz[a.id]; }).concat(ABZ.filter(function (a) { return !D.abz[a.id]; }))
+    .forEach(function (a) { g.appendChild(medaille(a, !D.abz[a.id])); });
+  m.appendChild(g);
+  m.appendChild(el('h2', { text: 'So bekommst du Sterne' }));
+  m.appendChild(el('div', { 'class': 'tafel' },
+    el('div', { 'class': 'tiere', style: 'justify-content:flex-start' },
+      ['Eule', 'Löwe', 'Fuchs'].map(function (t) { return el('div', {}, tier(t), t + ': ' + STERNE[t] + (STERNE[t] === 1 ? ' Stern' : ' Sterne')); })),
+    el('p', { 'class': 'leise', style: 'margin-bottom:0', text: 'Für jede Karte, die du beim ersten Versuch richtig weißt. Wenn du selbst entscheidest, dass deine Antwort stimmt, gibt es etwas weniger. Mit Hilfe gibt es keine Sterne – die Karte kommt dann noch einmal.' })));
+}
+
+function formularUrl() { return vorausgefuellt(E.formularLink, ergebnisText()); }
+function vorausgefuellt(link, text) {
+  var L = String(link || '').trim();
+  if (!L) return null;
+  try {
+    new URL(L);
+    var txt = encodeURIComponent(text), gefunden = false;
+    var neu = L.replace(/([?&][^=&#]+=)(%22|")?XXX(%22|")?(?=&|#|$)/gi, function (m, k, q1, q2) { gefunden = true; return k + (q1 || '') + txt + (q2 || ''); });
+    return gefunden ? neu : null;
+  } catch (e) { return null; }
+}
+function pruefcode(t) {
+  var h = 0x811c9dc5, i, s = SALZ + t;
+  for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return ('00000' + h.toString(36)).slice(-5);
+}
+function ergebnisText() {
+  var s = statistik(), wk = wocheKey(), teile = [
+    'Sterne: ' + D.sterne, 'Sterne Woche ' + wk + ': ' + s.sterneWoche, 'Abzeichen: ' + Object.keys(D.abz).length,
+    'Karten sicher: ' + s.sicher + ' von ' + s.gesamt, 'in Arbeit: ' + s.arbeit, 'Antworten: ' + D.antworten,
+    'richtig: ' + s.quote + ' %', 'Lerntage: ' + s.lerntage];
+  KAPITEL.forEach(function (k) { var K = s.kap[k.bu]; teile.push('Kapitel ' + k.bu + ': ' + (K.gesamt ? Math.round(100 * K.sicher / K.gesamt) : 0) + ' %'); });
+  var sw = schwierigsteKarten(5, false).map(function (k) { return k.id; });
+  teile.push('Schwierig: ' + (sw.length ? sw.join(',') : '-'));
+  teile.push('Version: ' + VERSION);
+  var basis = teile.join(' | ');
+  return basis + ' | Prüfcode: ' + pruefcode(basis);
+}
+function ansichtAbgeben(m) {
+  m.appendChild(el('h2', { text: 'Ergebnis abgeben' }));
+  var url = formularUrl();
+  var t = el('div', { 'class': 'tafel' });
+  t.appendChild(el('p', { style: 'margin-top:0', text: 'Damit ' + E.lehrkraft + ' sieht, wie weit du bist, gib dein Ergebnis ab – am besten einmal pro Woche oder wenn es angesagt wird.' }));
+  t.appendChild(el('ol', { 'class': 'schritte' },
+    el('li', { text: 'Tippe auf „Ergebnis abgeben“. Ein Formular öffnet sich.' }),
+    el('li', { text: 'Melde dich dort mit deinem Schulkonto an, falls nötig.' }),
+    el('li', { text: 'Dein Ergebnis ist schon eingetragen. Tippe nur noch auf „Absenden“.' })));
+  if (url) {
+    t.appendChild(el('a', { 'class': 'knopf gross', href: url, target: '_blank', rel: 'noopener', onclick: function (e) {
+      e.currentTarget.href = formularUrl(); D.abgabe = Date.now(); speichern();
+      setTimeout(function () { zeigeTab('abgeben'); }, 400);
+    } }, ico('senden'), 'Ergebnis abgeben'));
+  } else {
+    t.appendChild(el('div', { 'class': 'hinweis', text: 'Das Abgeben ist noch nicht eingerichtet. Sag ' + E.lehrkraft + ' Bescheid.' }));
+  }
+  if (D.abgabe) t.appendChild(el('p', { 'class': 'leise', style: 'margin-bottom:0', text: 'Zuletzt abgegeben: ' + datumText(D.abgabe) }));
+  if (E.klassenziel > 0) t.appendChild(el('p', { 'class': 'leise', style: 'margin-bottom:0', text: 'Mit deiner Abgabe zählen deine Sterne auch für das Klassenziel.' }));
+  m.appendChild(t);
+  m.appendChild(el('h2', { text: 'Das wird abgegeben' }));
+  m.appendChild(el('div', { 'class': 'tafel' },
+    el('div', { 'class': 'ergebnis', text: ergebnisText() }),
+    el('p', { 'class': 'leise', style: 'margin-bottom:0', text: 'Nur diese Zahlen werden abgegeben – nicht deine Antworten.' })));
+}
+
+/* ================================================================ Schwierige Karten, Klassenziel, eigene Karten */
+function schwierigsteKarten(n, mitEigenen) {
+  var liste = FRAGEN.concat(mitEigenen ? eigeneKarten() : []).filter(function (k) { var c = D.karten[k.id]; return c && c.w > 0; });
+  liste.sort(function (a, b) { var x = D.karten[a.id], y = D.karten[b.id]; return (y.w - y.r * 0.5) - (x.w - x.r * 0.5) || x.f - y.f; });
+  return liste.slice(0, n);
+}
+function klassenzielTafel(m) {
+  if (!(E.klassenziel > 0)) return;
+  m.appendChild(el('div', { 'class': 'tafel ziel' },
+    el('div', { 'class': 'zielkopf' }, ico('ziel'), el('b', { text: 'Klassenziel: ' + E.klassenziel + ' Sterne' })),
+    el('p', { text: 'Alle Sterne der Klasse zählen zusammen.' + (E.klassenzielBelohnung ? ' Wenn ihr es schafft: ' + E.klassenzielBelohnung + '!' : '') }),
+    el('p', { 'class': 'leise', style: 'margin-bottom:0', text: 'Du hast schon ' + D.sterne + ' Sterne beigetragen. Den Stand der ganzen Klasse zeigt ' + E.lehrkraft + ' nach dem Abgeben.' })));
+}
+function eigeneKarteSchreiben() {
+  var w = $('eigen');
+  var frage = el('textarea', { rows: '3', maxlength: '300', placeholder: 'z. B. Was ist ein Komet?' });
+  var antwort = el('textarea', { rows: '3', maxlength: '400', placeholder: 'Die richtige Antwort' });
+  var kap = el('select', {}, el('option', { value: '', text: 'weiß nicht' }), KAPITEL.map(function (k) { return el('option', { value: k.bu, text: k.bu + ' · ' + k.name }); }));
+  var meldung = el('div', { 'class': 'hinweis', hidden: true, text: 'Bitte Frage und Antwort ausfüllen.' });
+  w.innerHTML = '';
+  w.appendChild(el('div', { 'class': 'tafel' },
+    el('h2', { text: 'Eigene Karte schreiben' }),
+    el('label', { text: 'Frage' }), frage,
+    el('label', { text: 'Antwort' }), antwort,
+    el('label', { text: 'Zu welchem Kapitel passt sie?' }), kap,
+    meldung,
+    el('div', { style: 'display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem' },
+      el('button', { 'class': 'knopf gross', onclick: function () {
+        if (frage.value.trim().length < 3 || antwort.value.trim().length < 1) { meldung.hidden = false; return; }
+        D.eigene = D.eigene || [];
+        var nr = D.eigene.reduce(function (a, e) { return Math.max(a, +String(e.id).slice(1) || 0); }, 0) + 1;
+        D.eigene.push({ id: 'M' + nr, frage: frage.value.trim(), antwort: antwort.value.trim(), kap: kap.value, t: Date.now() });
+        speichern(); w.hidden = true; pruefeAbzeichen(); zeigeTab('lernen');
+      } }, 'Speichern'),
+      el('button', { 'class': 'knopf leer', onclick: function () { w.hidden = true; } }, 'Abbrechen'))));
+  w.hidden = false;
+  setTimeout(function () { frage.focus(); }, 50);
+}
+function vorschlagen(id) {
+  var e = (D.eigene || []).filter(function (x) { return x.id === id; })[0];
+  if (!e) return;
+  var k = KAPITEL.filter(function (x) { return x.bu === e.kap; })[0];
+  var url = vorausgefuellt(E.vorschlagLink, 'Kapitel: ' + (k ? k.bu + ' ' + k.name : 'offen') + ' | Frage: ' + e.frage + ' | Antwort: ' + e.antwort);
+  if (!url) { alert('Das Vorschlagen ist noch nicht eingerichtet.'); return; }
+  window.open(url, '_blank');
+  e.vorschlag = true; speichern(); pruefeAbzeichen(['vorschlag']); zeigeTab('lernen');
+}
+
+/* ================================================================ Willkommen */
+function willkommen() {
+  var w = $('willkommen'), feld = el('input', { type: 'text', maxlength: '20', placeholder: 'z. B. dein Vorname', autocomplete: 'off' });
+  w.innerHTML = '';
+  w.appendChild(el('div', { 'class': 'tafel' },
+    el('h2', { text: 'Willkommen in der ' + E.titel + '!' }),
+    el('ol', { 'class': 'schritte' },
+      el('li', { text: 'Lies die Frage und schreib deine Antwort auf – oder sprich sie über das Mikrofon der Tastatur.' }),
+      el('li', { text: 'Dreh die Karte um und vergleiche mit der Lösung.' }),
+      el('li', { text: 'Gewusste Karten wandern ins nächste Fach und kommen später wieder. Nicht gewusste übst du gleich noch einmal.' })),
+    E.niveauSymbole ? el('div', { 'class': 'tiere' }, ['Eule', 'Löwe', 'Fuchs'].map(function (t) { return el('div', {}, tier(t), t === 'Eule' ? 'Eule: leicht' : t === 'Löwe' ? 'Löwe: mittel' : 'Fuchs: schwierig'); })) : null,
+    el('label', { 'for': 'nameFeld', style: 'font-weight:600', text: 'Wie sollen wir dich nennen?' }),
+    feld,
+    el('button', { 'class': 'knopf gross', style: 'width:100%', onclick: function () {
+      D.name = feld.value.trim().slice(0, 20); D.willkommen = true; speichern(); w.hidden = true; zeigeTab('lernen');
+    } }, 'Los geht’s')));
+  feld.id = 'nameFeld';
+  w.hidden = false;
+}
+
+/* ================================================================ Start */
+$('titel').firstChild.textContent = E.titel;
+document.title = E.titel;
+$('unter').textContent = E.klasse ? 'Physik · ' + E.klasse : 'Physik';
+$('sterneKopf').textContent = D.sterne;
+Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.addEventListener('click', function () { zeigeTab(b.getAttribute('data-tab')); }); });
+if (!FRAGEN.length) { $('main').appendChild(el('div', { 'class': 'hinweis rot', text: 'Die Fragen konnten nicht geladen werden (fragen.js fehlt).' })); return; }
+zeigeTab('lernen');
+if (!D.willkommen) willkommen();
+window.__lk = { sicherungCode: sicherungCode, sicherungLesen: sicherungLesen, D: function () { return D; }, start: starteRunde, BILD: BILD, pruefe: pruefe, norm: norm, ergebnisText: ergebnisText, pruefcode: pruefcode, formularUrl: formularUrl };
+})();
+</script>
+</body>
+</html>
