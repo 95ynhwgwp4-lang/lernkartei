@@ -234,10 +234,11 @@ var E = Object.assign({
   neueProTag: 10, kartenProRunde: 15, hilfeEule: true, niveauSymbole: true,
   freigeschaltet: '', klassenziel: 0, klassenzielBelohnung: '', vorschlagLink: ''
 }, window.EINSTELLUNGEN || {});
+var EINST_OK = !!window.EINSTELLUNGEN;
 var FRAGEN = (Array.isArray(window.FRAGEN) ? window.FRAGEN : []).filter(function (f) { return f.aktiv !== false; });
 var FREI = String(E.freigeschaltet || '').toUpperCase().match(/[A-Z]/g);
 if (FREI && FREI.length) FRAGEN = FRAGEN.filter(function (f) { var m = String(f.kap).match(/^\s*([A-Z])\s*[·.:\-–]/); return !m || FREI.indexOf(m[1]) >= 0; });
-var VERSION = '3';
+var VERSION = '4';
 var SPEICHER = 'physik-lernkartei';
 var INTERVALL = [0, 1, 2, 4, 7, 14];
 var MEISTER = 30;
@@ -1104,8 +1105,10 @@ function ansichtAbgeben(m) {
       e.currentTarget.href = formularUrl(); D.abgabe = Date.now(); speichern();
       setTimeout(function () { zeigeTab('abgeben'); }, 400);
     } }, ico('senden'), 'Ergebnis abgeben'));
+  } else if (!EINST_OK) {
+    t.appendChild(el('div', { 'class': 'hinweis', text: 'Hier stimmt gerade etwas mit den Einstellungen nicht, deshalb geht das Abgeben nicht. Sag bitte in der Physikstunde Bescheid. Dein Lernstand ist sicher.' }));
   } else {
-    t.appendChild(el('div', { 'class': 'hinweis', text: 'Das Abgeben ist noch nicht eingerichtet. Sag ' + E.lehrkraft + ' Bescheid.' }));
+    t.appendChild(el('div', { 'class': 'hinweis', text: 'Das Abgeben ist noch nicht eingerichtet. Sag bitte in der Physikstunde Bescheid.' }));
   }
   if (D.abgabe) t.appendChild(el('p', { 'class': 'leise', style: 'margin-bottom:0', text: 'Zuletzt abgegeben: ' + datumText(D.abgabe) }));
   if (E.klassenziel > 0) t.appendChild(el('p', { 'class': 'leise', style: 'margin-bottom:0', text: 'Mit deiner Abgabe zählen deine Sterne auch für das Klassenziel.' }));

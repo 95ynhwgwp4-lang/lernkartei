@@ -887,11 +887,16 @@ function schwierigeKarten() {
 
 /* ---------- Ansichten ---------- */
 var BRAUCHT_DATEN = { tabelle: 1, klasse: 1, wiederholen: 1, ziel: 1, rang: 1 };
+function einstellungsWarnung(m) {
+  if (window.EINSTELLUNGEN) return;
+  m.appendChild(el('div', { 'class': 'fehler', text: 'Achtung: einstellungen.js konnte nicht gelesen werden. Meist fehlt ein Anführungszeichen oder ein Komma. Die App läuft dann mit Standardwerten, und die Kinder können nicht abgeben. Bitte die Datei auf GitHub prüfen.' }));
+}
 function zeige(v) {
   if (BRAUCHT_DATEN[v] && !DATEN) v = 'laden';
   ANSICHT = v;
   Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) { b.setAttribute('aria-current', b.getAttribute('data-v') === v ? 'true' : 'false'); });
   var m = $('main'); m.innerHTML = '';
+  einstellungsWarnung(m);
   ({ laden: ladeAnsicht, tabelle: tabelle, klasse: klasse, wiederholen: wiederholen, ziel: ziel, rang: rang, link: linkUndBlatt, fragen: fragenAnsicht })[v](m);
 }
 function datumKurz(d) { return d ? d.toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }) : '–'; }
@@ -916,7 +921,7 @@ function ladeAnsicht(m) {
   var feld = el('textarea', { placeholder: 'Oder: in Excel alles markieren, kopieren und hier einfügen …' });
   m.appendChild(el('div', { 'class': 'tafel' },
     el('h2', { text: 'Ergebnisse laden' }),
-    el('p', { text: 'In Microsoft Forms unter „Antworten“ auf „In Excel öffnen“ bzw. „Antworten herunterladen“ klicken. Die Datei hier hineinziehen.' }),
+    el('p', { text: 'In Microsoft Forms auf „Antworten anzeigen“ gehen, dann auf den kleinen Pfeil neben „Ergebnisse in Excel öffnen“ → „Kopie herunterladen“. Die Datei aus dem Ordner „Downloads“ hier hineinziehen. Oder: „Ergebnisse in Excel öffnen“, dort alles markieren (Strg/Cmd + A), kopieren und unten einfügen.' }),
     ablage,
     el('p', { 'class': 'leise', text: 'Die Datei wird nur hier in deinem Browser gelesen. Nichts wird hochgeladen oder gespeichert.' }),
     feld,
@@ -1136,7 +1141,7 @@ function einfuehrungsblatt(link) {
       el('tr', {}, el('th', { text: 'Mein Lernplan diese Woche' }), ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(function (t) { return el('th', { text: t }); })),
       el('tr', {}, el('td', { style: 'text-align:left', text: 'gelernt (✓)' }), [1, 2, 3, 4, 5, 6, 7].map(function () { return el('td', { 'class': 'platz' }); })),
       el('tr', {}, el('td', { style: 'text-align:left', text: 'neue Sterne' }), [1, 2, 3, 4, 5, 6, 7].map(function () { return el('td', { 'class': 'platz' }); }))),
-    el('div', { 'class': 'fuss' }, el('span', { text: 'Mein Ziel: an 4 Tagen pro Woche je 10 Minuten lernen.' }), el('span', { text: E.titel + ' · Version 3' })));
+    el('div', { 'class': 'fuss' }, el('span', { text: 'Mein Ziel: an 4 Tagen pro Woche je 10 Minuten lernen.' }), el('span', { text: E.titel + ' · Version 4' })));
 }
 function linkUndBlatt(m) {
   var feld = el('input', { type: 'text', value: kinderLink(), placeholder: 'https://dein-name.github.io/lernkartei/' });
